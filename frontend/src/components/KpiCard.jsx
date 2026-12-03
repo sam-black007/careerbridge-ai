@@ -49,7 +49,7 @@ export default function KpiCard({
     return (
       <Link
         to={to}
-        className={`block rounded-lg border ${borderClass} bg-[#181821] p-5 transition-colors duration-150 hover:border-[#3A3A4E] hover:bg-[#1E1E2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10] ${className}`}
+        className={`block rounded-lg border ${borderClass} bg-[#181821] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3A3A4E] hover:bg-[#1E1E2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10] ${className}`}
       >
         {content}
       </Link>
@@ -58,7 +58,7 @@ export default function KpiCard({
 
   return (
     <div
-      className={`rounded-lg border ${borderClass} bg-[#181821] p-5 ${className}`}
+      className={`rounded-lg border ${borderClass} bg-[#181821] p-5 transition-all duration-200 hover:border-[#3A3A4E] ${className}`}
     >
       {content}
     </div>

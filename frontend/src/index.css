@@ -62,3 +62,33 @@
   outline: 2px solid #8275FF;
   outline-offset: 2px;
 }
+
+@keyframes cb-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cb-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-cb-fade-up {
+  animation: cb-fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-cb-scale-in {
+  animation: cb-scale-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { calcPercent, clamp } from './chartUtils';
 
 /**
@@ -23,8 +24,14 @@ export default function CircularProgressRing({
   const safeStroke = Math.min(Math.max(4, Number(strokeWidth) || 10), safeSize / 3);
   const radius = (safeSize - safeStroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference - (percent / 100) * circumference;
+  const targetOffset = circumference - (percent / 100) * circumference;
+  const [dashOffset, setDashOffset] = useState(circumference);
   const center = safeSize / 2;
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setDashOffset(targetOffset));
+    return () => cancelAnimationFrame(id);
+  }, [targetOffset]);
 
   return (
     <div

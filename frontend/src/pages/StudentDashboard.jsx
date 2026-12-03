@@ -22,7 +22,12 @@ import StatusBadge from '../components/StatusBadge';
 import EmptyState from '../components/EmptyState';
 import Modal from '../components/Modal';
 import { useToast } from '../components/Toast';
-import { CircularProgressRing } from '../components/charts';
+import {
+  BarDistributionChart,
+  ChartContainer,
+  CircularProgressRing,
+  PipelineFunnel,
+} from '../components/charts';
 
 export default function StudentDashboard() {
   const toast = useToast();
@@ -631,6 +636,61 @@ export default function StudentDashboard() {
           </section>
         </aside>
       </div>
+
+      {/* Graphical Data Representation: Match Score Distribution & Application Funnel */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-cb-fade-up">
+        <ChartContainer
+          title="Top Match Scores"
+          subtitle="AI-ranked fit across your top eligible opportunities"
+        >
+          <BarDistributionChart
+            ariaLabel="Top job match score distribution"
+            showPercentage={false}
+            valueFormatter={(val) => `${val}%`}
+            data={matches.slice(0, 5).map((item) => ({
+              label: item.job?.title || item.jobTitle || 'Role',
+              value: Math.round(Number(item.ranking?.overallScore ?? item.overallScore ?? 0)),
+              color: '#8275FF',
+            }))}
+            emptyMessage="Run AI matching on open roles to visualize your match score distribution."
+          />
+        </ChartContainer>
+
+        <ChartContainer
+          title="Application Pipeline"
+          subtitle="Live status progression across your submitted applications"
+        >
+          <PipelineFunnel
+            ariaLabel="Student application pipeline"
+            stages={[
+              {
+                label: 'Applied',
+                count: applications.length,
+                color: '#8275FF',
+              },
+              {
+                label: 'Shortlisted',
+                count: applications.filter((a) =>
+                  ['shortlisted', 'interview_scheduled', 'selected'].includes(a.status)
+                ).length,
+                color: '#38BDF8',
+              },
+              {
+                label: 'Interviewing',
+                count: applications.filter((a) =>
+                  ['interview_scheduled', 'selected'].includes(a.status)
+                ).length,
+                color: '#FF792F',
+              },
+              {
+                label: 'Selected',
+                count: applications.filter((a) => a.status === 'selected').length,
+                color: '#34D399',
+              },
+            ]}
+          />
+        </ChartContainer>
+      </section>
 
       {/* Quick Apply Modal (role="dialog") */}
       <Modal

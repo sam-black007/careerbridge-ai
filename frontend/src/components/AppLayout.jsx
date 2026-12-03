@@ -395,7 +395,9 @@ export default function AppLayout({ title }) {
           tabIndex={-1}
           className="mx-auto w-full max-w-7xl flex-1 scroll-mt-20 bg-[#0B0B10] p-4 focus:outline-none sm:p-6 lg:p-8"
         >
-          <Outlet />
+          <div key={location.pathname} className="animate-cb-fade-up">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>
