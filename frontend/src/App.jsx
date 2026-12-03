@@ -8,21 +8,43 @@ import AppLayout from './components/AppLayout';
 import LoadingSkeleton from './components/LoadingSkeleton';
 import { ToastProvider } from './components/Toast';
 
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
-const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage'));
-const StudentResumePage = lazy(() => import('./pages/StudentResumePage'));
-const StudentJobsPage = lazy(() => import('./pages/StudentJobsPage'));
-const StudentApplicationsPage = lazy(() => import('./pages/StudentApplicationsPage'));
-const RecruiterDashboard = lazy(() => import('./pages/RecruiterDashboard'));
-const RecruiterProfilePage = lazy(() => import('./pages/RecruiterProfilePage'));
-const RecruiterJobsPage = lazy(() => import('./pages/RecruiterJobsPage'));
-const RecruiterApplicantsPage = lazy(() => import('./pages/RecruiterApplicantsPage'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
-const AdminJobsPage = lazy(() => import('./pages/AdminJobsPage'));
-const AdminAnalyticsPage = lazy(() => import('./pages/AdminAnalyticsPage'));
+function lazyWithReload(importer) {
+  return lazy(() =>
+    importer().catch((err) => {
+      const msg = String(err?.message || '');
+      const isChunkErr =
+        /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(
+          msg
+        );
+      if (isChunkErr && typeof window !== 'undefined' && !sessionStorage.getItem('cb_chunk_reloaded')) {
+        sessionStorage.setItem('cb_chunk_reloaded', '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      throw err;
+    })
+  );
+}
+
+if (typeof window !== 'undefined') {
+  sessionStorage.removeItem('cb_chunk_reloaded');
+}
+
+const LoginPage = lazyWithReload(() => import('./pages/LoginPage'));
+const RegisterPage = lazyWithReload(() => import('./pages/RegisterPage'));
+const StudentDashboard = lazyWithReload(() => import('./pages/StudentDashboard'));
+const StudentProfilePage = lazyWithReload(() => import('./pages/StudentProfilePage'));
+const StudentResumePage = lazyWithReload(() => import('./pages/StudentResumePage'));
+const StudentJobsPage = lazyWithReload(() => import('./pages/StudentJobsPage'));
+const StudentApplicationsPage = lazyWithReload(() => import('./pages/StudentApplicationsPage'));
+const RecruiterDashboard = lazyWithReload(() => import('./pages/RecruiterDashboard'));
+const RecruiterProfilePage = lazyWithReload(() => import('./pages/RecruiterProfilePage'));
+const RecruiterJobsPage = lazyWithReload(() => import('./pages/RecruiterJobsPage'));
+const RecruiterApplicantsPage = lazyWithReload(() => import('./pages/RecruiterApplicantsPage'));
+const AdminDashboard = lazyWithReload(() => import('./pages/AdminDashboard'));
+const AdminUsersPage = lazyWithReload(() => import('./pages/AdminUsersPage'));
+const AdminJobsPage = lazyWithReload(() => import('./pages/AdminJobsPage'));
+const AdminAnalyticsPage = lazyWithReload(() => import('./pages/AdminAnalyticsPage'));
 
 class RouteErrorBoundary extends Component {
   constructor(props) {
