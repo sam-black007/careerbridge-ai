@@ -9,10 +9,10 @@ export function signAccessToken(user) {
       tokenVersion: user.tokenVersion ?? 0,
     },
     env.JWT_SECRET,
-    { expiresIn: env.JWT_EXPIRES_IN }
+    { algorithm: 'HS256', expiresIn: env.JWT_EXPIRES_IN }
   );
 }
 
 export function verifyAccessToken(token) {
-  return jwt.verify(token, env.JWT_SECRET);
+  return jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
 }
