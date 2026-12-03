@@ -18,7 +18,7 @@ export const moderateJobSchema = z.object({
 export const listUsersQuerySchema = paginationQuerySchema.extend({
   role: z.enum(['student', 'recruiter', 'admin']).optional(),
   isActive: z.enum(['true', 'false']).optional(),
-  search: z.string().trim().optional(),
+  search: z.string().trim().max(200).optional(),
 });
 
 export const listAdminJobsQuerySchema = paginationQuerySchema.extend({
@@ -28,5 +28,5 @@ export const listAdminJobsQuerySchema = paginationQuerySchema.extend({
 
 export const analyticsQuerySchema = z.object({
   graduationYear: z.coerce.number().int().min(2020).max(2035).optional(),
-  branch: z.string().trim().optional(),
+  branch: z.string().trim().max(100).optional(),
 });

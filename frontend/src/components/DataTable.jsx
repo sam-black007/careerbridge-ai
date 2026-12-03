@@ -18,7 +18,7 @@ export default function DataTable({
 }) {
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-[#292938] bg-[#181821]">
+      <div className="rounded-lg border border-cb-border bg-cb-surface">
         <LoadingSkeleton variant="table" rows={5} />
       </div>
     );
@@ -33,10 +33,10 @@ export default function DataTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[#292938] bg-[#181821]">
+    <div className="overflow-hidden rounded-lg border border-[#262636] bg-[#14141D]">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-[#292938] text-left">
-          <thead className="border-b border-[#292938] bg-[#1E1E2A]">
+        <table className="min-w-full divide-y divide-[#262636] text-left">
+          <thead className="border-b border-[#262636] bg-[#1A1A25]">
             <tr>
               {columns.map((col) => {
                 const isSorted = sortBy === col.key;
@@ -53,7 +53,7 @@ export default function DataTable({
                     key={col.key}
                     scope="col"
                     aria-sort={ariaSort}
-                    className={`px-4 py-3 text-xs font-medium uppercase tracking-wider text-[#8E92A4] ${
+                    className={`px-4 py-3 text-xs font-semibold text-[#9FA3B8] ${
                       col.headerClassName || ''
                     }`}
                   >
@@ -61,14 +61,14 @@ export default function DataTable({
                       <button
                         type="button"
                         onClick={() => onSort(col.key)}
-                        className="inline-flex items-center gap-1 rounded transition-colors duration-150 hover:text-[#F4F4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+                        className="inline-flex items-center gap-1 rounded transition-colors duration-150 hover:text-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
                       >
                         <span>{col.header}</span>
                         {isSorted &&
                           (sortOrder === 'asc' ? (
-                            <ArrowUp className="h-3.5 w-3.5 text-[#8275FF]" aria-hidden="true" />
+                            <ArrowUp className="h-3.5 w-3.5 text-[#A89FFF]" aria-hidden="true" />
                           ) : (
-                            <ArrowDown className="h-3.5 w-3.5 text-[#8275FF]" aria-hidden="true" />
+                            <ArrowDown className="h-3.5 w-3.5 text-[#A89FFF]" aria-hidden="true" />
                           ))}
                       </button>
                     ) : (
@@ -79,7 +79,7 @@ export default function DataTable({
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#292938] bg-[#181821]">
+          <tbody className="divide-y divide-[#262636] bg-[#14141D]">
             {data.map((row, idx) => {
               const rowKey = keyExtractor ? keyExtractor(row, idx) : row._id || row.id || idx;
               return (
@@ -88,14 +88,14 @@ export default function DataTable({
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   className={
                     onRowClick
-                      ? 'cursor-pointer transition-colors duration-150 hover:bg-[#292938]/60'
-                      : 'transition-colors duration-150 hover:bg-[#292938]/40'
+                      ? 'cursor-pointer transition-colors duration-150 hover:bg-[#1B1B26]'
+                      : 'transition-colors duration-150 hover:bg-[#1B1B26]/60'
                   }
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`px-4 py-3.5 align-middle text-sm text-[#C5C7D0] ${
+                      className={`px-4 py-3.5 align-middle text-sm text-[#D4D6E0] ${
                         col.cellClassName || ''
                       }`}
                     >
@@ -110,14 +110,14 @@ export default function DataTable({
       </div>
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex flex-col gap-2 border-t border-[#292938] bg-[#181821] px-4 py-3 text-xs text-[#8E92A4] sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-cb-border bg-cb-surface px-4 py-3 text-xs text-cb-muted sm:flex-row sm:items-center sm:justify-between">
           <div className="tabular-nums">
             Page{' '}
-            <span className="font-mono font-medium text-[#F4F4F8]">
+            <span className="font-mono font-medium text-cb-heading">
               {pagination.page}
             </span>{' '}
             of{' '}
-            <span className="font-mono font-medium text-[#F4F4F8]">
+            <span className="font-mono font-medium text-cb-heading">
               {pagination.totalPages}
             </span>
             {typeof pagination.total === 'number' && (

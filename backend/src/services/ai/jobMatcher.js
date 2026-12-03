@@ -8,7 +8,7 @@ import {
   JobMatchAIScoringSchema,
   JobMatchResultSchema,
 } from './schemas.js';
-import { diffSkills, flattenSkills } from './skillGapAnalyzer.js';
+import { canonicalizeSkill, diffSkills, flattenSkills } from './skillGapAnalyzer.js';
 
 export const SCORING_WEIGHTS = Object.freeze({
   skillRelevance: 0.45,
@@ -205,6 +205,41 @@ export function evaluateLayer1Eligibility(studentProfile = {}, resumeAnalysis = 
   };
 }
 
+/**
+ * Grounds AI-reported matchedSkills against deterministic candidate + job matched skills,
+ * preventing prompt injections from fabricating arbitrary skills.
+ * Falls back to deterministic matchedSkills if no AI skill is verified.
+ *
+ * @param {string[]} aiMatchedSkills
+ * @param {string[]} deterministicMatchedSkills
+ * @returns {string[]}
+ */
+function groundMatchedSkills(aiMatchedSkills, deterministicMatchedSkills) {
+  if (!Array.isArray(aiMatchedSkills) || aiMatchedSkills.length === 0) {
+    return deterministicMatchedSkills;
+  }
+
+  const allowedCanonical = new Set(
+    deterministicMatchedSkills.map(canonicalizeSkill).filter(Boolean)
+  );
+  if (allowedCanonical.size === 0) {
+    return deterministicMatchedSkills;
+  }
+
+  const seen = new Set();
+  const verified = [];
+  for (const skill of aiMatchedSkills) {
+    const canon = canonicalizeSkill(skill);
+    if (!canon || !allowedCanonical.has(canon) || seen.has(canon)) {
+      continue;
+    }
+    seen.add(canon);
+    verified.push(skill.trim());
+  }
+
+  return verified.length > 0 ? verified : deterministicMatchedSkills;
+}
+
 function buildDegradedRanking({ matchedSkills, missingRequiredSkills, scoringStatus, explanation }) {
   return {
     overallScore: null,
@@ -281,14 +316,17 @@ export async function evaluateJobMatch(
     );
 
     const overallScore = computeWeightedScore(aiScore.breakdown);
+    const groundedMatchedSkills = groundMatchedSkills(
+      aiScore.matchedSkills,
+      matchedSkills
+    );
 
     return JobMatchResultSchema.parse({
       eligibility,
       ranking: {
         overallScore,
         breakdown: aiScore.breakdown,
-        matchedSkills:
-          aiScore.matchedSkills.length > 0 ? aiScore.matchedSkills : matchedSkills,
+        matchedSkills: groundedMatchedSkills,
         missingRequiredSkills,
         explanation: aiScore.explanation,
         scoringStatus: 'completed',

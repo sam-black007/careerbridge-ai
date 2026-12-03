@@ -9,6 +9,7 @@ import {
   AiUnavailableError,
   AiRateLimitError,
   AiValidationError,
+  ForbiddenError,
 } from '../../src/utils/errors.js';
 
 const mockAnalyzeResume = vi.fn();
@@ -56,11 +57,19 @@ vi.mock('../../src/models/JobMatch.model.js', () => ({
   },
 }));
 
+vi.mock('../../src/models/Application.model.js', () => ({
+  Application: {
+    findOne: vi.fn(),
+    exists: vi.fn(),
+  },
+}));
+
 import { Resume } from '../../src/models/Resume.model.js';
 import { ResumeAnalysis } from '../../src/models/ResumeAnalysis.model.js';
 import { StudentProfile } from '../../src/models/StudentProfile.model.js';
 import { Job } from '../../src/models/Job.model.js';
 import { JobMatch } from '../../src/models/JobMatch.model.js';
+import { Application } from '../../src/models/Application.model.js';
 import {
   analyzeResume,
   matchJob,
@@ -180,5 +189,82 @@ describe('AI Orchestration <-> AI Module Wiring & Error Mapping', () => {
     await expect(
       analyzeSkillGap({ userId: 'stu_1', role: 'student' }, 'job_1')
     ).rejects.toBeInstanceOf(AiUnavailableError);
+  });
+
+  it('rejects matchJob for student when job is draft or unapproved (403)', async () => {
+    Job.findOne.mockResolvedValueOnce({
+      _id: 'job_draft',
+      status: 'draft',
+      moderationStatus: 'approved',
+    });
+    await expect(matchJob({ id: 'stu_1', role: 'student' }, 'job_draft')).rejects.toMatchObject({
+      name: 'ForbiddenError',
+      statusCode: 403,
+    });
+
+    Job.findOne.mockResolvedValueOnce({
+      _id: 'job_pending',
+      status: 'open',
+      moderationStatus: 'pending_review',
+    });
+    await expect(matchJob({ id: 'stu_1', role: 'student' }, 'job_pending')).rejects.toBeInstanceOf(
+      ForbiddenError
+    );
+  });
+
+  it('enforces applicant and submitted resumeId checks for recruiter matchJob (403)', async () => {
+    Job.findOne.mockResolvedValue({
+      _id: 'job_1',
+      recruiterId: 'rec_1',
+      status: 'open',
+      moderationStatus: 'approved',
+      eligibility: {
+        minCgpa: 7.0,
+        allowedBranches: ['CSE'],
+        allowedDegrees: ['B.Tech'],
+        graduationYears: [2027],
+        requiredSkills: ['javascript'],
+        maxBacklogs: 0,
+      },
+      toObject: () => ({ _id: 'job_1', title: 'Backend Intern' }),
+    });
+
+    Application.findOne.mockReturnValueOnce({
+      select: () => ({ lean: () => Promise.resolve(null) }),
+    });
+    await expect(
+      matchJob({ id: 'rec_1', role: 'recruiter' }, 'job_1', { studentId: 'stu_1' })
+    ).rejects.toBeInstanceOf(ForbiddenError);
+
+    Application.findOne.mockReturnValueOnce({
+      select: () => ({ lean: () => Promise.resolve({ _id: 'app_1', resumeId: 'res_1' }) }),
+    });
+    await expect(
+      matchJob({ id: 'rec_1', role: 'recruiter' }, 'job_1', {
+        studentId: 'stu_1',
+        resumeId: 'res_other',
+      })
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it('rejects analyzeSkillGap when job is draft or unapproved (403)', async () => {
+    Job.findOne.mockResolvedValueOnce({
+      _id: 'job_draft',
+      status: 'draft',
+      moderationStatus: 'approved',
+    });
+    await expect(analyzeSkillGap('stu_1', { jobId: 'job_draft' })).rejects.toMatchObject({
+      name: 'ForbiddenError',
+      statusCode: 403,
+    });
+
+    Job.findOne.mockResolvedValueOnce({
+      _id: 'job_pending',
+      status: 'open',
+      moderationStatus: 'pending_review',
+    });
+    await expect(analyzeSkillGap('stu_1', { jobId: 'job_pending' })).rejects.toBeInstanceOf(
+      ForbiddenError
+    );
   });
 });

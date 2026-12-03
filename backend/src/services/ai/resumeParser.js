@@ -2,6 +2,7 @@ import { AIValidationError } from './errors.js';
 import {
   RESUME_SYSTEM_PROMPT,
   buildResumeAnalysisPrompt,
+  sanitizePromptText,
 } from './prompts.js';
 import { ResumeAnalysisResultSchema } from './schemas.js';
 
@@ -41,7 +42,7 @@ export function normalizeResumeText(rawText) {
  */
 export async function analyzeResume(extractedText, provider) {
   const normalizedText = normalizeResumeText(extractedText);
-  if (!normalizedText) {
+  if (!normalizedText || !sanitizePromptText(normalizedText, MAX_RESUME_CHARS)) {
     throw new AIValidationError('Resume text is empty and cannot be analyzed.');
   }
 

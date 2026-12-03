@@ -20,6 +20,8 @@ import StatusBadge from '../src/components/StatusBadge';
 import ErrorBanner from '../src/components/ErrorBanner';
 import LoadingSkeleton from '../src/components/LoadingSkeleton';
 import DataTable from '../src/components/DataTable';
+import AuthShell from '../src/components/AuthShell';
+import TelemetryRail from '../src/components/TelemetryRail';
 
 describe('CareerBridge AI Frontend Constants & Helpers', () => {
   it('defines canonical roles, statuses, and transitions', () => {
@@ -119,5 +121,28 @@ describe('Core UI Components Smoke Render', () => {
     );
     expect(tableHtml).toContain('<table');
     expect(tableHtml).toContain('Software Engineer');
+
+    const authHtml = renderToStaticMarkup(
+      <AuthShell title="Sign in" subtitle="Portal access">
+        <form>Auth Form</form>
+      </AuthShell>
+    );
+    expect(authHtml).toContain('CareerBridge AI');
+    expect(authHtml).toContain('Deterministic Eligibility First');
+    expect(authHtml).toContain('Auth Form');
+
+    const railHtml = renderToStaticMarkup(
+      <TelemetryRail
+        ariaLabel="Metrics"
+        items={[
+          { label: 'Open Jobs', value: 12, hint: 'Active roles', tone: 'primary' },
+          { label: 'Placed', value: 45, tone: 'success' },
+        ]}
+      />
+    );
+    expect(railHtml).toContain('Open Jobs');
+    expect(railHtml).toContain('12');
+    expect(railHtml).toContain('Placed');
+    expect(railHtml).toContain('45');
   });
 });

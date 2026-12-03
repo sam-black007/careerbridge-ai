@@ -384,7 +384,7 @@ export default function RecruiterJobsPage() {
       render: (row) => (
         <div className="min-w-0">
           <p className="font-medium text-[#F4F4F8]">{row.title}</p>
-          <p className="mt-0.5 text-xs text-[#8E92A4]">
+          <p className="mt-0.5 text-xs text-cb-muted">
             {row.location} · {formatJobType(row.jobType)} · {row.workMode}
           </p>
         </div>
@@ -428,7 +428,7 @@ export default function RecruiterJobsPage() {
       key: 'deadline',
       header: 'Deadline',
       render: (row) => (
-        <span className="font-mono text-xs tabular-nums text-[#8E92A4]">
+        <span className="font-mono text-xs tabular-nums text-cb-muted">
           {formatDate(row.deadline)}
         </span>
       ),
@@ -601,8 +601,8 @@ export default function RecruiterJobsPage() {
         <form onSubmit={handleSave} noValidate className="space-y-6">
           {/* 1. Role Details */}
           <fieldset className="space-y-4">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-              1. Role Details
+            <legend className="text-xs font-semibold text-cb-muted">
+              1. Role details
             </legend>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -770,10 +770,10 @@ export default function RecruiterJobsPage() {
 
           {/* 2. Hard Eligibility Gate */}
           <fieldset className="space-y-4 rounded-lg border border-[#292938] bg-[#0B0B10] p-4">
-            <legend className="px-1.5 text-xs font-semibold uppercase tracking-wider text-[#F4F4F8]">
-              2. Hard Eligibility Gate (Mandatory Criteria)
+            <legend className="px-1.5 text-xs font-semibold text-[#F4F4F8]">
+              2. Hard eligibility gate (mandatory criteria)
             </legend>
-            <p className="text-xs text-[#8E92A4]">
+            <p className="text-xs text-cb-muted">
               Students who do not meet these criteria are marked Ineligible automatically.
             </p>
 
@@ -867,7 +867,7 @@ export default function RecruiterJobsPage() {
                       className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] ${
                         selected
                           ? 'border-[#8275FF] bg-[#8275FF]/15 text-[#F4F4F8]'
-                          : 'border-[#292938] bg-[#181821] text-[#8E92A4] hover:border-[#3A3A4E] hover:text-[#C5C7D0]'
+                          : 'border-[#292938] bg-[#181821] text-cb-muted hover:border-[#3A3A4E] hover:text-[#C5C7D0]'
                       }`}
                     >
                       {degree}
@@ -902,7 +902,7 @@ export default function RecruiterJobsPage() {
               >
                 Work Authorization Required
               </label>
-              <p className="text-xs text-[#8E92A4]">
+              <p className="text-xs text-cb-muted">
                 Add accepted work authorization statuses (leave empty for no restriction).
               </p>
 
@@ -938,7 +938,7 @@ export default function RecruiterJobsPage() {
                     key={preset}
                     type="button"
                     onClick={() => addWorkAuthTag(preset)}
-                    className="rounded-full border border-dashed border-[#3A3A4E] px-2.5 py-0.5 text-[11px] text-[#8E92A4] hover:border-[#8275FF] hover:text-[#C5C7D0]"
+                    className="rounded-full border border-dashed border-[#3A3A4E] px-2.5 py-0.5 text-[11px] text-cb-muted hover:border-[#8275FF] hover:text-[#C5C7D0]"
                   >
                     + {preset}
                   </button>
@@ -970,8 +970,8 @@ export default function RecruiterJobsPage() {
 
           {/* 3. Preferred Skills */}
           <fieldset className="space-y-3 rounded-lg border border-[#292938] bg-[#181821] p-4">
-            <legend className="px-1.5 text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-              3. Preferred Skills (Soft AI Ranking Only)
+            <legend className="px-1.5 text-xs font-semibold text-cb-muted">
+              3. Preferred skills (soft AI ranking only)
             </legend>
             <FormField
               id="preferredSkills"

@@ -11,13 +11,13 @@ export default function PageHeader({
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-2xl font-bold tracking-tight text-[#F4F4F8]">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#F7F7FA] sm:text-[26px]">
             {title}
           </h1>
           {badge}
         </div>
         {subtitle && (
-          <p className="mt-1 text-sm text-[#8E92A4]">{subtitle}</p>
+          <p className="mt-1 text-sm text-[#9FA3B8]">{subtitle}</p>
         )}
       </div>
       {actions && (

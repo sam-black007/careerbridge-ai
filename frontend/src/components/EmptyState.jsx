@@ -10,14 +10,14 @@ export default function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-lg border border-dashed border-[#3A3A4E] bg-[#181821] px-6 py-12 text-center ${className}`}
+      className={`flex flex-col items-center justify-center rounded-lg border border-dashed border-[#36364C] bg-[#14141D] px-6 py-12 text-center ${className}`}
     >
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#292938] text-[#8E92A4]">
+      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#262636] text-[#9FA3B8]">
         {icon || <Inbox className="h-5 w-5" aria-hidden="true" />}
       </div>
-      <h3 className="text-base font-semibold text-[#F4F4F8]">{title}</h3>
+      <h3 className="font-display text-base font-semibold text-[#F7F7FA]">{title}</h3>
       {description && (
-        <p className="mt-1 max-w-md text-sm text-[#8E92A4]">{description}</p>
+        <p className="mt-1 max-w-md text-sm text-[#9FA3B8]">{description}</p>
       )}
       {action && (
         <div className="mt-4">

@@ -160,7 +160,7 @@ export default function StudentApplicationsPage() {
           <p className="font-medium text-[#F4F4F8]">
             {row.job?.title || row.jobTitle || 'Role'}
           </p>
-          <p className="text-xs text-[#8E92A4]">
+          <p className="text-xs text-[#9FA3B8]">
             {row.job?.companyName || row.companyName || 'Campus Partner'}
           </p>
         </div>
@@ -183,7 +183,7 @@ export default function StudentApplicationsPage() {
             }
           />
         ) : (
-          <span className="text-xs text-[#8E92A4]">—</span>
+          <span className="text-xs text-[#9FA3B8]">—</span>
         );
       },
     },
@@ -205,7 +205,7 @@ export default function StudentApplicationsPage() {
       key: 'createdAt',
       header: 'Applied On',
       render: (row) => (
-        <span className="font-mono text-xs text-[#8E92A4]">
+        <span className="font-mono text-xs text-[#9FA3B8]">
           {formatDate(row.createdAt)}
         </span>
       ),
@@ -292,7 +292,7 @@ export default function StudentApplicationsPage() {
           }}
         />
         {searchFilter && (
-          <p className="flex items-center gap-1.5 px-1 text-xs text-[#8E92A4]">
+          <p className="flex items-center gap-1.5 px-1 text-xs text-[#9FA3B8]">
             <Info className="h-3.5 w-3.5 text-[#8275FF]" aria-hidden="true" />
             <span>
               Text search is a <strong className="text-[#C5C7D0]">current page filter</strong> applied client-side.
@@ -356,7 +356,7 @@ export default function StudentApplicationsPage() {
                       <h3 className="truncate text-sm font-semibold text-[#F4F4F8]">
                         {row.job?.title || row.jobTitle || 'Role'}
                       </h3>
-                      <p className="text-xs text-[#8E92A4]">
+                      <p className="text-xs text-[#9FA3B8]">
                         {row.job?.companyName || row.companyName || 'Campus Partner'} ·{' '}
                         {formatDate(row.createdAt)}
                       </p>
@@ -399,7 +399,7 @@ export default function StudentApplicationsPage() {
             })}
 
             {pagination.totalPages > 1 && (
-              <div className="flex items-center justify-between rounded-xl border border-[#292938] bg-[#181821] px-4 py-3 text-xs text-[#8E92A4]">
+              <div className="flex items-center justify-between rounded-xl border border-[#292938] bg-[#181821] px-4 py-3 text-xs text-[#9FA3B8]">
                 <span className="font-mono">
                   Page {pagination.page} of {pagination.totalPages}
                 </span>
@@ -467,13 +467,13 @@ export default function StudentApplicationsPage() {
             {/* Snapshot Summary */}
             <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#292938] bg-[#0B0B10] p-4 text-xs">
               <div>
-                <p className="text-[#8E92A4]">Current Stage</p>
+                <p className="text-[#9FA3B8]">Current Stage</p>
                 <div className="mt-1">
                   <StatusBadge status={activeDetails?.status} />
                 </div>
               </div>
               <div>
-                <p className="text-[#8E92A4]">AI Match Snapshot</p>
+                <p className="text-[#9FA3B8]">AI Match Snapshot</p>
                 <p className="mt-1 font-mono text-sm font-semibold text-[#F4F4F8]">
                   {formatScore(
                     activeDetails?.matchScore ?? activeDetails?.rankingSnapshot?.overallScore
@@ -484,7 +484,7 @@ export default function StudentApplicationsPage() {
 
             {activeDetails?.coverNote && (
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                <h3 className="text-xs font-semibold text-[#9FA3B8]">
                   Submitted Cover Note
                 </h3>
                 <p className="mt-1.5 rounded-lg border border-[#292938] bg-[#0B0B10] p-3 text-xs text-[#C5C7D0]">
@@ -497,7 +497,7 @@ export default function StudentApplicationsPage() {
             <div className="space-y-2">
               <div className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-[#8275FF]" aria-hidden="true" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                <h3 className="text-xs font-semibold text-[#9FA3B8]">
                   Status History
                 </h3>
               </div>

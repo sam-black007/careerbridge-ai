@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   Plus,
+  Search,
   ShieldCheck,
   Upload,
   User,
@@ -132,23 +133,23 @@ function SidebarContent({ navGroups, role, user, onNavigate, onLogout }) {
   const roleContext = ROLE_CONTEXT_LABELS[role] || 'Workspace';
 
   return (
-    <div className="flex h-full flex-col border-r border-[#292938] bg-[#181821]">
-      <div className="flex h-16 items-center gap-2.5 border-b border-[#292938] px-5">
+    <div className="flex h-full flex-col border-r border-[#262636] bg-[#12121A]">
+      <div className="flex h-16 items-center gap-2.5 border-b border-[#262636] px-5">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#8275FF] text-[#0B0B10]">
           <GraduationCap className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-[#F4F4F8]">
+          <p className="truncate font-display text-sm font-semibold text-[#F7F7FA]">
             CareerBridge AI
           </p>
-          <p className="truncate text-[11px] text-[#8E92A4]">
+          <p className="truncate text-xs text-[#9FA3B8]">
             University Placement Cell
           </p>
         </div>
       </div>
 
-      <div className="border-b border-[#292938] px-4 py-2.5">
-        <span className="inline-flex items-center rounded-full border border-[#3A3A4E] bg-[#292938] px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-[#C5C7D0]">
+      <div className="border-b border-[#262636] px-4 py-2.5">
+        <span className="inline-flex items-center rounded-md border border-[#36364C] bg-[#1B1B26] px-2.5 py-0.5 text-xs font-medium text-[#D4D6E0]">
           {roleContext}
         </span>
       </div>
@@ -159,7 +160,7 @@ function SidebarContent({ navGroups, role, user, onNavigate, onLogout }) {
       >
         {navGroups.map((group) => (
           <div key={group.label}>
-            <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-wider text-[#8E92A4]">
+            <p className="mb-1.5 px-3 text-xs font-medium text-[#9FA3B8]">
               {group.label}
             </p>
             <div className="space-y-1">
@@ -173,8 +174,8 @@ function SidebarContent({ navGroups, role, user, onNavigate, onLogout }) {
                     className={({ isActive }) =>
                       `group relative flex items-center gap-3 rounded-md border px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10] ${
                         isActive
-                          ? 'border-[#8275FF]/40 bg-[#8275FF]/15 text-[#F4F4F8]'
-                          : 'border-transparent text-[#C5C7D0] hover:bg-[#292938]/70 hover:text-[#F4F4F8]'
+                          ? 'border-[#8275FF]/40 bg-[#8275FF]/15 text-[#F7F7FA]'
+                          : 'border-transparent text-[#D4D6E0] hover:bg-[#1B1B26] hover:text-[#F7F7FA]'
                       }`
                     }
                   >
@@ -189,8 +190,8 @@ function SidebarContent({ navGroups, role, user, onNavigate, onLogout }) {
                         <Icon
                           className={`h-4 w-4 shrink-0 ${
                             isActive
-                              ? 'text-[#8275FF]'
-                              : 'text-[#8E92A4] group-hover:text-[#C5C7D0]'
+                              ? 'text-[#A89FFF]'
+                              : 'text-[#9FA3B8] group-hover:text-[#D4D6E0]'
                           }`}
                           aria-hidden="true"
                         />
@@ -205,19 +206,19 @@ function SidebarContent({ navGroups, role, user, onNavigate, onLogout }) {
         ))}
       </nav>
 
-      <div className="border-t border-[#292938] p-4">
+      <div className="border-t border-[#262636] p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-[#F4F4F8]">
+            <p className="truncate text-sm font-medium text-[#F7F7FA]">
               {user?.fullName || 'User'}
             </p>
-            <p className="truncate text-xs text-[#8E92A4]">{user?.email}</p>
+            <p className="truncate text-xs text-[#9FA3B8]">{user?.email}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-[#292938] bg-[#0B0B10] px-3 text-xs font-medium text-[#C5C7D0] transition-colors duration-150 hover:bg-[#292938] hover:text-[#F4F4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+          className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-[#262636] bg-[#0B0B10] px-3 text-xs font-medium text-[#D4D6E0] transition-colors duration-150 hover:border-[#36364C] hover:bg-[#1B1B26] hover:text-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
           Sign Out
@@ -232,13 +233,25 @@ export default function AppLayout({ title }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState('');
   const menuButtonRef = useRef(null);
   const closeButtonRef = useRef(null);
+  const paletteInputRef = useRef(null);
   const wasOpenRef = useRef(false);
 
   const navGroups = NAV_GROUPS_BY_ROLE[user?.role] || [];
   const breadcrumbs = BREADCRUMB_MAP[location.pathname] || null;
   const quickAction = getQuickAction(user?.role, location.pathname);
+
+  const commandItems = navGroups.flatMap((group) =>
+    group.items.map((item) => ({ ...item, group: group.label }))
+  );
+  const filteredCommands = paletteQuery.trim()
+    ? commandItems.filter((item) =>
+        `${item.label} ${item.group}`.toLowerCase().includes(paletteQuery.trim().toLowerCase())
+      )
+    : commandItems;
 
   useEffect(() => {
     if (mobileOpen) {
@@ -252,11 +265,38 @@ export default function AppLayout({ title }) {
 
   useEffect(() => {
     setMobileOpen(false);
+    setPaletteOpen(false);
+    setPaletteQuery('');
     const mainEl = document.getElementById('main-content');
     if (mainEl && typeof mainEl.scrollTo === 'function') {
       mainEl.scrollTo(0, 0);
     }
   }, [location.pathname]);
+
+  useEffect(() => {
+    function onGlobalKeyDown(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    document.addEventListener('keydown', onGlobalKeyDown);
+    return () => document.removeEventListener('keydown', onGlobalKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    setPaletteQuery('');
+    const timer = setTimeout(() => paletteInputRef.current?.focus(), 0);
+    function onPaletteKeyDown(e) {
+      if (e.key === 'Escape') setPaletteOpen(false);
+    }
+    document.addEventListener('keydown', onPaletteKeyDown);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('keydown', onPaletteKeyDown);
+    };
+  }, [paletteOpen]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -273,7 +313,7 @@ export default function AppLayout({ title }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0B10] text-[#C5C7D0]">
+    <div className="min-h-screen bg-[#0B0B10] text-[#D4D6E0]">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -331,7 +371,7 @@ export default function AppLayout({ title }) {
         className="flex min-h-screen flex-col lg:pl-64"
         inert={mobileOpen ? '' : undefined}
       >
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#292938] bg-[#181821] px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-[#262636] bg-[#12121A] px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               ref={menuButtonRef}
@@ -340,36 +380,48 @@ export default function AppLayout({ title }) {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav"
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#292938] bg-[#0B0B10] text-[#C5C7D0] transition-colors duration-150 hover:bg-[#292938] hover:text-[#F4F4F8] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#262636] bg-[#0B0B10] text-[#D4D6E0] transition-colors duration-150 hover:bg-[#1B1B26] hover:text-[#F7F7FA] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
 
             {breadcrumbs ? (
               <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-                <span className="hidden text-[#8E92A4] sm:inline">
+                <span className="hidden text-[#9FA3B8] sm:inline">
                   {breadcrumbs[0]}
                 </span>
                 <ChevronRight
-                  className="hidden h-3.5 w-3.5 shrink-0 text-[#8E92A4] sm:inline"
+                  className="hidden h-3.5 w-3.5 shrink-0 text-[#9FA3B8] sm:inline"
                   aria-hidden="true"
                 />
-                <span className="truncate font-semibold text-[#F4F4F8]">
+                <span className="truncate font-display font-semibold text-[#F7F7FA]">
                   {breadcrumbs[1]}
                 </span>
               </nav>
             ) : (
-              <span className="truncate text-base font-semibold text-[#F4F4F8] sm:text-lg">
+              <span className="truncate font-display text-base font-semibold text-[#F7F7FA] sm:text-lg">
                 {title || 'CareerBridge AI'}
               </span>
             )}
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Quick navigation search (Ctrl+K)"
+              className="inline-flex h-9 items-center gap-2 rounded-md border border-[#262636] bg-[#0B0B10] px-2.5 text-xs text-[#9FA3B8] transition-colors duration-150 hover:border-[#36364C] hover:text-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden md:inline">Jump to…</span>
+              <kbd className="hidden rounded border border-[#262636] bg-[#14141D] px-1.5 py-0.5 font-mono text-[10px] text-[#9FA3B8] md:inline">
+                Ctrl K
+              </kbd>
+            </button>
             {quickAction && (
               <Link
                 to={quickAction.to}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#8275FF] px-3 text-xs font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#9388FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#8275FF] px-3 text-xs font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#968BFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
               >
                 <quickAction.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">{quickAction.label}</span>
@@ -400,6 +452,76 @@ export default function AppLayout({ title }) {
           </div>
         </main>
       </div>
+
+      {paletteOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick navigation"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B0B10]/80 px-4 pt-20"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPaletteOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-xl border border-[#262636] bg-[#14141D] shadow-2xl shadow-black/60">
+            <div className="flex items-center gap-2.5 border-b border-[#262636] px-4 py-3">
+              <Search className="h-4 w-4 shrink-0 text-[#9FA3B8]" aria-hidden="true" />
+              <input
+                ref={paletteInputRef}
+                type="text"
+                value={paletteQuery}
+                onChange={(e) => setPaletteQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && filteredCommands[0]) {
+                    e.preventDefault();
+                    navigate(filteredCommands[0].to);
+                    setPaletteOpen(false);
+                  }
+                }}
+                placeholder="Jump to a page…"
+                aria-label="Filter navigation pages"
+                className="w-full bg-transparent text-sm text-[#F7F7FA] placeholder:text-[#9FA3B8] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(false)}
+                className="rounded px-1.5 py-0.5 font-mono text-[11px] text-[#9FA3B8] hover:bg-[#1B1B26] hover:text-[#F7F7FA]"
+              >
+                Esc
+              </button>
+            </div>
+            <ul className="max-h-72 divide-y divide-[#262636]/60 overflow-y-auto p-2">
+              {filteredCommands.length === 0 ? (
+                <li className="px-3 py-6 text-center text-xs text-[#9FA3B8]">
+                  No matching views.
+                </li>
+              ) : (
+                filteredCommands.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.to}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigate(item.to);
+                          setPaletteOpen(false);
+                        }}
+                        className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-sm text-[#D4D6E0] transition-colors hover:bg-[#1B1B26] hover:text-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 text-[#A89FFF]" aria-hidden="true" />
+                          <span className="font-medium">{item.label}</span>
+                        </span>
+                        <span className="text-xs text-[#9FA3B8]">{item.group}</span>
+                      </button>
+                    </li>
+                  );
+                })
+              )}
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

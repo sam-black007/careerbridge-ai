@@ -22,6 +22,27 @@ export const authRateLimiter = rateLimit({
   handler: rateLimitHandler,
 });
 
+export const loginRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.NODE_ENV === 'test' ? 1000 : 15,
+  keyGenerator: (req) => {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    return email ? `${req.ip}:${email}` : req.ip;
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler,
+});
+
+export const passwordRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.NODE_ENV === 'test' ? 1000 : 10,
+  keyGenerator: (req) => (req.user?.id ? `user:${req.user.id}` : req.ip),
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: rateLimitHandler,
+});
+
 export const aiRateLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: env.NODE_ENV === 'test' ? 1000 : 20,

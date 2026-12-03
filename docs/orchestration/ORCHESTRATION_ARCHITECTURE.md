@@ -14,9 +14,9 @@ This architecture adapts the three-layer multi-agent model to **Google Antigravi
   - `manage_subagents` — inspects live worker states (`list`) or terminates completed owned workers (`kill` — never routine `kill_all`).
   - `run_workflow` — optional Python orchestration for large fan-outs when needed.
 - **Core Responsibilities:**
-  1. Understand project objectives and decompose work into independent, contract-bound tasks.
+  1. Understand project objectives and decompose work into independent, contract-bound tasks for **parallel-first execution**.
   2. Freeze shared API/data contracts **before** parallel execution.
-  3. Assign explicit file ownership per task; prevent overlapping writes.
+  3. Assign explicit, non-overlapping file ownership per task and dispatch independent specialists **concurrently in a single turn** via `invoke_subagent`.
   4. Monitor reactive worker completions (no polling/sleeping) and reject stale or incomplete outputs.
   5. Coordinate independent QA verification and Integration validation before approving milestones.
 
@@ -72,7 +72,8 @@ Antigravity does not pre-register these 7 names globally; instead, the Master Or
 
 ---
 
-## 4. Workspace Isolation Strategy
+## 4. Workspace Isolation & Parallel Dispatch Strategy
 
-- **Git Requirement:** `Workspace: "branch"` requires an initialized Git repository. Until CareerBridge AI initializes Git, concurrent writers must use strictly disjoint write scopes under `Workspace: "inherit"` or serialize writes. Once Git is initialized, concurrent writers **must** use `Workspace: "branch"` (isolated clone) and merge only after QA/Integration validation.
-- **Read-Only Roles:** Research, Planning, and read-only QA audits use `TypeName: "research"` with `Workspace: "inherit"`.
+- **Default Parallel Execution:** Multi-part tasks (spanning Backend, Frontend, AI, QA/Security, Docs, or independent feature slices) **must** fan out concurrently across multiple `invoke_subagent` workers in the same turn rather than executing sequentially. Only truly single-file or strictly dependent tasks run sequentially.
+- **Git Branch Isolation:** Git is initialized in this workspace. Concurrent writers should use `Workspace: "branch"` (isolated clone) when touching adjacent areas, or strictly disjoint write scopes under `Workspace: "inherit"` per [AGENT_OWNERSHIP.md](file:///c:/Users/samjo/Downloads/projedct/docs/orchestration/AGENT_OWNERSHIP.md), merging/integrating only after QA/Integration validation.
+- **Read-Only Roles:** Research, Planning, and read-only QA audits use `TypeName: "research"` with `Workspace: "inherit"` and may also run in parallel.

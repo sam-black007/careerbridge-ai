@@ -107,4 +107,45 @@ describe('Auth & RBAC Integration', () => {
     expect(forbiddenAdmin.status).toBe(403);
     expect(forbiddenAdmin.body.error.code).toBe('FORBIDDEN');
   });
+
+  it('enforces current password on /password and applies rate limiter headers without breaking normal calls', async () => {
+    await createTestUser({
+      email: 'charlie@student.edu',
+      password: 'Password123!',
+      fullName: 'Charlie Student',
+      role: ROLES.STUDENT,
+    });
+
+    const loginRes = await api()
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '203.0.113.10')
+      .send({
+        email: 'charlie@student.edu',
+        password: 'Password123!',
+      });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.headers['ratelimit-limit']).toBeDefined();
+    const token = loginRes.body.data.token;
+
+    const wrongPwdRes = await api()
+      .patch('/api/v1/auth/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        currentPassword: 'WrongPassword123!',
+        newPassword: 'NewPassword456!',
+      });
+    expect(wrongPwdRes.status).toBe(401);
+    expect(wrongPwdRes.body.error.code).toBe('UNAUTHORIZED');
+    expect(wrongPwdRes.headers['ratelimit-limit']).toBeDefined();
+
+    const okPwdRes = await api()
+      .patch('/api/v1/auth/password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        currentPassword: 'Password123!',
+        newPassword: 'NewPassword456!',
+      });
+    expect(okPwdRes.status).toBe(200);
+    expect(okPwdRes.body.success).toBe(true);
+  });
 });

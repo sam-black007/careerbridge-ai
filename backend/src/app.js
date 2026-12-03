@@ -8,6 +8,7 @@ import apiV1Router from './routes/index.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(requestIdMiddleware);
   app.use(helmet());

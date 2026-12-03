@@ -1,10 +1,10 @@
 import { cloneElement, isValidElement } from 'react';
 
 export const FORM_INPUT_BASE_CLASSES =
-  'h-10 w-full rounded-md border bg-[#0B0B10] px-3 text-sm text-[#C5C7D0] placeholder:text-[#8E92A4] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[#181821]';
+  'h-10 w-full rounded-md border bg-[#0B0B10] px-3 text-sm text-[#F7F7FA] placeholder:text-[#9FA3B8] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-[#14141D]';
 
 export const FORM_INPUT_VALID_CLASSES =
-  'border-[#292938] focus-visible:ring-[#8275FF] focus-visible:border-[#8275FF]';
+  'border-[#262636] focus-visible:ring-[#8275FF] focus-visible:border-[#8275FF]';
 
 export const FORM_INPUT_ERROR_CLASSES =
   'border-rose-500 focus-visible:ring-rose-500 focus-visible:border-rose-500';
@@ -48,7 +48,7 @@ export default function FormField({
     <div className={`space-y-1.5 ${className}`}>
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-[#C5C7D0]"
+        className="block text-sm font-medium text-[#D4D6E0]"
       >
         {label}
         {required && (
@@ -62,7 +62,7 @@ export default function FormField({
       {renderedControl}
 
       {hint && (
-        <p id={hintId} className="text-xs text-[#8E92A4]">
+        <p id={hintId} className="text-xs text-[#9FA3B8]">
           {hint}
         </p>
       )}

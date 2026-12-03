@@ -264,8 +264,8 @@ export default function AdminAnalyticsPage() {
               accentColor="#8275FF"
             />
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-[#8E92A4]">
-                Overall Placement Rate
+              <p className="text-xs font-medium text-cb-muted">
+                Overall placement rate
               </p>
               <p className="mt-1 font-mono text-3xl font-semibold tabular-nums text-[#F4F4F8]">
                 {formatScore(placementRate)}
@@ -282,7 +282,7 @@ export default function AdminAnalyticsPage() {
 
           <dl className="grid w-full grid-cols-3 gap-4 rounded-lg border border-[#292938] bg-[#0B0B10] p-4 sm:w-auto sm:min-w-[300px]">
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-[#8E92A4]">
+              <dt className="text-[11px] font-medium text-cb-muted">
                 Students
               </dt>
               <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-white">
@@ -290,7 +290,7 @@ export default function AdminAnalyticsPage() {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-[#8E92A4]">
+              <dt className="text-[11px] font-medium text-cb-muted">
                 Placed
               </dt>
               <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-emerald-400">
@@ -298,7 +298,7 @@ export default function AdminAnalyticsPage() {
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wider text-[#8E92A4]">
+              <dt className="text-[11px] font-medium text-cb-muted">
                 Unplaced
               </dt>
               <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#C5C7D0]">
@@ -320,9 +320,9 @@ export default function AdminAnalyticsPage() {
           tableData={{
             columns: [
               { key: 'branch', label: 'Branch' },
-              { key: 'placed', label: 'Placed', numeric: true },
-              { key: 'total', label: 'Total', numeric: true },
-              { key: 'rate', label: 'Rate', numeric: true },
+              { key: 'placed', label: 'Placed', align: 'right' },
+              { key: 'total', label: 'Total', align: 'right' },
+              { key: 'rate', label: 'Rate', align: 'right' },
             ],
             rows: byBranch.map((b) => {
               const placed = Number(b.placed ?? b.count) || 0;
@@ -354,7 +354,7 @@ export default function AdminAnalyticsPage() {
           tableData={{
             columns: [
               { key: 'stage', label: 'Stage' },
-              { key: 'count', label: 'Count', numeric: true },
+              { key: 'count', label: 'Count', align: 'right' },
             ],
             rows: [
               { stage: 'Applied', count: statusCounts.applied },
@@ -377,7 +377,7 @@ export default function AdminAnalyticsPage() {
               </span>
               <span>
                 Withdrawn:{' '}
-                <strong className="font-mono tabular-nums text-[#8E92A4]">
+                <strong className="font-mono tabular-nums text-cb-muted">
                   {statusCounts.withdrawn}
                 </strong>
               </span>
@@ -396,7 +396,7 @@ export default function AdminAnalyticsPage() {
         tableData={{
           columns: [
             { key: 'skill', label: 'Skill' },
-            { key: 'count', label: 'Student Profiles', numeric: true },
+            { key: 'count', label: 'Student Profiles', align: 'right' },
           ],
           rows: topSkills.map((s) => ({
             skill: s.skill || s._id || 'Unknown',
@@ -411,14 +411,6 @@ export default function AdminAnalyticsPage() {
           emptyMessage="No skill demand data available."
         />
       </ChartContainer>
-
-      {/* Honest unavailable state for unbacked analytics */}
-      <ChartContainer
-        title="Placed Salary Distribution & Monthly Placement Time-Series"
-        subtitle="CTC package bands and month-over-month placement velocity"
-        unavailable
-        unavailableMessage="Placed-salary distributions and monthly time-series data are not provided by GET /api/v1/admin/analytics/placements."
-      />
     </div>
   );
 }

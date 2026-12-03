@@ -15,7 +15,7 @@ import { recruiterApi } from '../api/recruiter';
 import { JOB_STATUSES } from '../utils/constants';
 import { formatDate, formatScore } from '../utils/formatters';
 import PageHeader from '../components/PageHeader';
-import KpiCard from '../components/KpiCard';
+import TelemetryRail from '../components/TelemetryRail';
 import ErrorBanner from '../components/ErrorBanner';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import StatusBadge from '../components/StatusBadge';
@@ -208,15 +208,22 @@ export default function RecruiterDashboard() {
     loadData();
   }, [loadData]);
 
-  const funnelStages = useMemo(
-    () => [
-      { key: 'applied', label: 'Applied', count: kpis.applied },
-      { key: 'shortlisted', label: 'Shortlisted', count: kpis.shortlisted },
-      { key: 'interview', label: 'Interview', count: kpis.interview },
-      { key: 'offered', label: 'Offered', count: kpis.offered },
-    ],
-    [kpis.applied, kpis.shortlisted, kpis.interview, kpis.offered]
-  );
+  const funnelStages = useMemo(() => {
+    const offeredCount = kpis.offered;
+    const interviewReached = kpis.interview + offeredCount;
+    const shortlistedReached = kpis.shortlisted + interviewReached;
+    const totalEntered = Math.max(
+      kpis.totalApplicants,
+      kpis.applied + shortlistedReached
+    );
+
+    return [
+      { key: 'applied', label: 'Applied', count: totalEntered },
+      { key: 'shortlisted', label: 'Shortlisted', count: shortlistedReached },
+      { key: 'interview', label: 'Interview', count: interviewReached },
+      { key: 'offered', label: 'Offered', count: offeredCount },
+    ];
+  }, [kpis.totalApplicants, kpis.applied, kpis.shortlisted, kpis.interview, kpis.offered]);
 
   const hasFunnelActivity = useMemo(
     () => funnelStages.some((s) => s.count > 0),
@@ -244,13 +251,13 @@ export default function RecruiterDashboard() {
           <>
             <Link
               to="/recruiter/profile"
-              className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#292938] bg-[#181821] px-4 text-sm font-medium text-[#C5C7D0] transition-colors duration-150 hover:bg-[#292938] hover:text-[#F4F4F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#262636] bg-[#14141D] px-4 text-sm font-medium text-[#D4D6E0] transition-colors duration-150 hover:bg-[#1B1B26] hover:text-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
             >
               Company Profile
             </Link>
             <Link
               to="/recruiter/jobs?action=create"
-              className="inline-flex h-10 items-center gap-1.5 rounded-md bg-[#8275FF] px-4 text-sm font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#9388FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-md bg-[#8275FF] px-4 text-sm font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#968BFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               New Job Posting
@@ -268,60 +275,58 @@ export default function RecruiterDashboard() {
 
       {renderVerificationBanner(profile, profileMissing)}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <KpiCard
-          label="Open Jobs"
-          value={kpis.openJobs}
-          hint="Currently accepting applications"
-          icon={<Briefcase className="h-4 w-4" />}
-          to="/recruiter/jobs?status=open"
-          tone="primary"
-          className="animate-cb-scale-in"
-        />
-        <KpiCard
-          label="Total Applicants"
-          value={kpis.totalApplicants}
-          hint="Across all owned roles"
-          icon={<Users className="h-4 w-4" />}
-          to="/recruiter/applicants"
-          className="animate-cb-scale-in"
-        />
-        <KpiCard
-          label="Shortlisted"
-          value={kpis.shortlisted}
-          hint="Passed initial triage"
-          icon={<UserCheck className="h-4 w-4" />}
-          to="/recruiter/applicants?status=shortlisted"
-          tone="success"
-          className="animate-cb-scale-in"
-        />
-        <KpiCard
-          label="Interview"
-          value={kpis.interview}
-          hint="In interview stage"
-          icon={<CalendarClock className="h-4 w-4" />}
-          to="/recruiter/applicants?status=interview"
-          tone="warning"
-          className="animate-cb-scale-in"
-        />
-        <KpiCard
-          label="Offers Issued"
-          value={kpis.offered}
-          hint="Status: Offered"
-          icon={<Award className="h-4 w-4" />}
-          to="/recruiter/applicants?status=offered"
-          tone="success"
-          className="animate-cb-scale-in"
-        />
-      </div>
+      <TelemetryRail
+        ariaLabel="Recruiter hiring metrics"
+        items={[
+          {
+            label: 'Open Jobs',
+            value: kpis.openJobs,
+            hint: 'Accepting applications',
+            icon: <Briefcase className="h-4 w-4" />,
+            to: '/recruiter/jobs?status=open',
+            tone: 'primary',
+          },
+          {
+            label: 'Total Applicants',
+            value: kpis.totalApplicants,
+            hint: 'Across all roles',
+            icon: <Users className="h-4 w-4" />,
+            to: '/recruiter/applicants',
+          },
+          {
+            label: 'Shortlisted',
+            value: kpis.shortlisted,
+            hint: 'Passed initial triage',
+            icon: <UserCheck className="h-4 w-4" />,
+            to: '/recruiter/applicants?status=shortlisted',
+            tone: 'success',
+          },
+          {
+            label: 'Interview',
+            value: kpis.interview,
+            hint: 'Active interviews',
+            icon: <CalendarClock className="h-4 w-4" />,
+            to: '/recruiter/applicants?status=interview',
+            tone: 'warning',
+          },
+          {
+            label: 'Offers Issued',
+            value: kpis.offered,
+            hint: 'Offers extended',
+            icon: <Award className="h-4 w-4" />,
+            to: '/recruiter/applicants?status=offered',
+            tone: 'success',
+          },
+        ]}
+      />
 
       <section
         aria-label="Hiring Pipeline and Job Application Analytics"
-        className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-cb-fade-up"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
       >
         <ChartContainer
           title="Hiring Pipeline Funnel"
-          subtitle="Conversion across Applied → Shortlisted → Interview → Offered"
+          subtitle="Cumulative conversion from application through offer"
           empty={!hasFunnelActivity}
           emptyMessage="No pipeline activity recorded yet."
           tableData={{
@@ -363,20 +368,20 @@ export default function RecruiterDashboard() {
         </ChartContainer>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-cb-fade-up">
-        <section className="rounded-lg border border-[#292938] bg-[#181821] p-5">
-          <div className="mb-4 flex items-center justify-between border-b border-[#292938] pb-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="rounded-xl border border-[#262636] bg-[#14141D] p-5">
+          <div className="mb-4 flex items-center justify-between border-b border-[#262636] pb-3">
             <div className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-[#8275FF]" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-[#F4F4F8]">
+              <Briefcase className="h-4 w-4 text-[#A89FFF]" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-[#F7F7FA]">
                 Your Job Postings
               </h2>
             </div>
             <Link
               to="/recruiter/jobs"
-              className="text-xs font-medium text-[#8275FF] hover:text-[#9388FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] rounded"
+              className="rounded text-xs font-medium text-[#A89FFF] hover:text-[#C2BCFF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
             >
-              Manage jobs →
+              Manage jobs
             </Link>
           </div>
 
@@ -388,26 +393,26 @@ export default function RecruiterDashboard() {
               action={{ label: 'Create First Job', to: '/recruiter/jobs?action=create' }}
             />
           ) : (
-            <ul className="divide-y divide-[#292938]">
+            <ul className="divide-y divide-[#262636]">
               {jobs.slice(0, 5).map((job) => {
                 const jobId = job._id || job.id;
                 return (
                   <li key={jobId}>
                     <Link
                       to={`/recruiter/applicants?jobId=${jobId}`}
-                      className="flex items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors duration-150 hover:bg-[#292938]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                      className="flex items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors duration-150 hover:bg-[#1B1B26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#F4F4F8]">
+                        <p className="truncate text-sm font-medium text-[#F7F7FA]">
                           {job.title}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#8E92A4]">
+                        <p className="mt-0.5 text-xs text-[#9FA3B8]">
                           {job.location} · Deadline{' '}
                           <span className="font-mono tabular-nums">
                             {formatDate(job.deadline)}
                           </span>{' '}
                           ·{' '}
-                          <span className="font-mono tabular-nums text-[#C5C7D0]">
+                          <span className="font-mono tabular-nums text-[#D4D6E0]">
                             {job.applicationCount ?? 0} apps
                           </span>
                         </p>
@@ -421,19 +426,19 @@ export default function RecruiterDashboard() {
           )}
         </section>
 
-        <section className="rounded-lg border border-[#292938] bg-[#181821] p-5">
-          <div className="mb-4 flex items-center justify-between border-b border-[#292938] pb-3">
+        <section className="rounded-xl border border-[#262636] bg-[#14141D] p-5">
+          <div className="mb-4 flex items-center justify-between border-b border-[#262636] pb-3">
             <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-[#8275FF]" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-[#F4F4F8]">
+              <Users className="h-4 w-4 text-[#A89FFF]" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-[#F7F7FA]">
                 Recent Applicants
               </h2>
             </div>
             <Link
               to="/recruiter/applicants"
-              className="text-xs font-medium text-[#8275FF] hover:text-[#9388FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] rounded"
+              className="rounded text-xs font-medium text-[#A89FFF] hover:text-[#C2BCFF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
             >
-              Review all →
+              Review all
             </Link>
           </div>
 
@@ -444,7 +449,7 @@ export default function RecruiterDashboard() {
               description="Applicants will appear here once students apply to your open jobs."
             />
           ) : (
-            <ul className="divide-y divide-[#292938]">
+            <ul className="divide-y divide-[#262636]">
               {applicants.slice(0, 5).map((app) => {
                 const appId = app._id || app.id;
                 const isEligible =
@@ -458,15 +463,15 @@ export default function RecruiterDashboard() {
                   <li key={appId}>
                     <Link
                       to={`/recruiter/applicants?applicationId=${appId}`}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors duration-150 hover:bg-[#292938]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors duration-150 hover:bg-[#1B1B26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-[#F4F4F8]">
+                        <p className="truncate text-sm font-medium text-[#F7F7FA]">
                           {app.student?.fullName || app.studentName || 'Candidate'}
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-[#8E92A4]">
+                        <p className="mt-0.5 truncate text-xs text-[#9FA3B8]">
                           {app.job?.title || app.jobTitle || 'Role'} · AI Match{' '}
-                          <span className="font-mono font-semibold tabular-nums text-[#8275FF]">
+                          <span className="font-mono font-semibold tabular-nums text-[#A89FFF]">
                             {formatScore(score)}
                           </span>
                         </p>

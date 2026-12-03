@@ -337,7 +337,7 @@ export default function RecruiterApplicantsPage() {
           <p className="font-medium text-[#F4F4F8] hover:text-[#8275FF] transition-colors">
             {row.student?.fullName || row.studentName || 'Candidate'}
           </p>
-          <p className="mt-0.5 text-xs text-[#8E92A4]">
+          <p className="mt-0.5 text-xs text-cb-muted">
             {row.student?.degree || 'Degree N/A'} ·{' '}
             {row.student?.branch || 'Branch N/A'}
           </p>
@@ -371,7 +371,7 @@ export default function RecruiterApplicantsPage() {
             }
           />
         ) : (
-          <span className="text-xs text-[#8E92A4]">—</span>
+          <span className="text-xs text-cb-muted">—</span>
         );
       },
     },
@@ -417,7 +417,7 @@ export default function RecruiterApplicantsPage() {
       key: 'createdAt',
       header: 'Applied',
       render: (row) => (
-        <span className="font-mono text-xs tabular-nums text-[#8E92A4]">
+        <span className="font-mono text-xs tabular-nums text-cb-muted">
           {formatDate(row.createdAt)}
         </span>
       ),
@@ -445,7 +445,7 @@ export default function RecruiterApplicantsPage() {
             </button>
 
             {allowed.length === 0 ? (
-              <span className="text-xs text-[#8E92A4]">Finalized</span>
+              <span className="text-xs text-cb-muted">Finalized</span>
             ) : (
               <select
                 aria-label={`Transition stage for ${candidateName}`}
@@ -620,8 +620,8 @@ export default function RecruiterApplicantsPage() {
             {/* Academic Summary (Zero Protected Attributes) */}
             <section className="rounded-lg border border-[#292938] bg-[#0B0B10] p-4">
               <div className="flex items-center justify-between gap-2 border-b border-[#292938] pb-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-                  Academic & Profile Summary
+                <h3 className="text-xs font-semibold text-cb-muted">
+                  Academic & profile summary
                 </h3>
                 <StatusBadge status={selectedApp.status} />
               </div>
@@ -634,7 +634,7 @@ export default function RecruiterApplicantsPage() {
                 <div className="mt-3 space-y-3 text-xs">
                   <dl className="grid grid-cols-2 gap-3">
                     <div>
-                      <dt className="text-[#8E92A4]">Degree & Branch</dt>
+                      <dt className="text-cb-muted">Degree & Branch</dt>
                       <dd className="mt-0.5 font-medium text-[#F4F4F8]">
                         {studentProfile?.degree ||
                           selectedApp.student?.degree ||
@@ -646,7 +646,7 @@ export default function RecruiterApplicantsPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#8E92A4]">Graduation Year</dt>
+                      <dt className="text-cb-muted">Graduation Year</dt>
                       <dd className="mt-0.5 font-mono font-semibold tabular-nums text-[#F4F4F8]">
                         {studentProfile?.graduationYear ??
                           selectedApp.student?.graduationYear ??
@@ -654,7 +654,7 @@ export default function RecruiterApplicantsPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#8E92A4]">CGPA</dt>
+                      <dt className="text-cb-muted">CGPA</dt>
                       <dd className="mt-0.5 font-mono font-semibold tabular-nums text-[#F4F4F8]">
                         {studentProfile?.cgpa ??
                           selectedApp.student?.cgpa ??
@@ -662,7 +662,7 @@ export default function RecruiterApplicantsPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[#8E92A4]">Active Backlogs</dt>
+                      <dt className="text-cb-muted">Active Backlogs</dt>
                       <dd className="mt-0.5 font-mono font-semibold tabular-nums text-[#F4F4F8]">
                         {studentProfile?.activeBacklogs ??
                           selectedApp.student?.activeBacklogs ??
@@ -674,7 +674,7 @@ export default function RecruiterApplicantsPage() {
                   {Array.isArray(studentProfile?.skills) &&
                     studentProfile.skills.length > 0 && (
                       <div>
-                        <p className="text-[#8E92A4]">Listed Skills</p>
+                        <p className="text-cb-muted">Listed Skills</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {studentProfile.skills.map((skill) => (
                             <span
@@ -721,8 +721,8 @@ export default function RecruiterApplicantsPage() {
             {/* Hard Eligibility Gate (Deterministic) */}
             <section className="rounded-lg border border-[#292938] bg-[#0B0B10] p-4">
               <div className="flex items-center justify-between gap-2 border-b border-[#292938] pb-2.5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-                  Hard Eligibility Gate (Deterministic)
+                <h3 className="text-xs font-semibold text-cb-muted">
+                  Hard eligibility gate (deterministic)
                 </h3>
                 {typeof drawerEligibility?.isEligible === 'boolean' && (
                   <StatusBadge
@@ -762,8 +762,8 @@ export default function RecruiterApplicantsPage() {
                     className="h-3.5 w-3.5 text-[#8275FF]"
                     aria-hidden="true"
                   />
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-                    AI Match & Ranking (Soft Score)
+                  <h3 className="text-xs font-semibold text-cb-muted">
+                    AI match & ranking (soft score)
                   </h3>
                 </div>
                 <button
@@ -813,7 +813,7 @@ export default function RecruiterApplicantsPage() {
 
                   {drawerRanking?.matchedSkills?.length > 0 && (
                     <div>
-                      <p className="text-[#8E92A4]">Matched Skills</p>
+                      <p className="text-cb-muted">Matched Skills</p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {drawerRanking.matchedSkills.map((skill) => (
                           <span
@@ -829,7 +829,7 @@ export default function RecruiterApplicantsPage() {
 
                   {drawerRanking?.missingRequiredSkills?.length > 0 && (
                     <div>
-                      <p className="text-[#8E92A4]">Missing Required Skills</p>
+                      <p className="text-cb-muted">Missing Required Skills</p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {drawerRanking.missingRequiredSkills.map((skill) => (
                           <span
@@ -845,7 +845,7 @@ export default function RecruiterApplicantsPage() {
 
                   {drawerRanking?.explanation && (
                     <div className="rounded-md border border-[#292938] bg-[#181821] p-3">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-[#8E92A4]">
+                      <p className="text-[11px] font-medium text-cb-muted">
                         Explanation
                       </p>
                       <p className="mt-1 leading-relaxed text-[#C5C7D0]">
@@ -859,12 +859,12 @@ export default function RecruiterApplicantsPage() {
 
             {/* Stage Transition Controls */}
             <section className="rounded-lg border border-[#292938] bg-[#0B0B10] p-4 space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-                Stage Transition
+              <h3 className="text-xs font-semibold text-cb-muted">
+                Stage transition
               </h3>
 
               {drawerAllowedTransitions.length === 0 ? (
-                <p className="text-xs text-[#8E92A4]">
+                <p className="text-xs text-cb-muted">
                   This application is in a finalized stage ({selectedApp.status}).
                 </p>
               ) : (
@@ -882,7 +882,7 @@ export default function RecruiterApplicantsPage() {
                       value={transitionNote}
                       onChange={(e) => setTransitionNote(e.target.value)}
                       placeholder="Add interview or review note…"
-                      className="mt-1.5 h-9 w-full rounded-md border border-[#292938] bg-[#181821] px-3 text-xs text-[#C5C7D0] placeholder:text-[#8E92A4] focus-visible:border-[#8275FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                      className="mt-1.5 h-9 w-full rounded-md border border-[#292938] bg-[#181821] px-3 text-xs text-[#C5C7D0] placeholder:text-cb-muted focus-visible:border-[#8275FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                     />
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -912,8 +912,8 @@ export default function RecruiterApplicantsPage() {
 
             {/* Activity Timeline */}
             <section className="space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-                Application History
+              <h3 className="text-xs font-semibold text-cb-muted">
+                Application history
               </h3>
               <ActivityTimeline
                 events={timelineEvents}

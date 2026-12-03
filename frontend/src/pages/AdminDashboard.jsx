@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
-  Award,
   BarChart3,
   Briefcase,
   Building2,
@@ -18,10 +16,11 @@ import { formatDate, formatScore } from '../utils/formatters';
 import ConfirmationDialog from '../components/ConfirmationDialog';
 import EmptyState from '../components/EmptyState';
 import ErrorBanner from '../components/ErrorBanner';
-import KpiCard from '../components/KpiCard';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
+import TelemetryRail from '../components/TelemetryRail';
+import { Award } from 'lucide-react';
 import { useToast } from '../components/Toast';
 import {
   BarDistributionChart,
@@ -132,15 +131,23 @@ export default function AdminDashboard() {
     [analytics]
   );
 
-  const funnelStages = useMemo(
-    () => [
-      { key: 'applied', label: 'Applied', count: statusCounts.applied },
-      { key: 'shortlisted', label: 'Shortlisted', count: statusCounts.shortlisted },
-      { key: 'interview', label: 'Interview', count: statusCounts.interview },
-      { key: 'offered', label: 'Offered', count: statusCounts.offered },
-    ],
-    [statusCounts]
-  );
+  const funnelStages = useMemo(() => {
+    const offeredCount = statusCounts.offered;
+    const interviewReached = statusCounts.interview + offeredCount;
+    const shortlistedReached = statusCounts.shortlisted + interviewReached;
+    const totalApplications =
+      statusCounts.applied +
+      shortlistedReached +
+      statusCounts.rejected +
+      statusCounts.withdrawn;
+
+    return [
+      { key: 'applied', label: 'Applied', count: totalApplications },
+      { key: 'shortlisted', label: 'Shortlisted', count: shortlistedReached },
+      { key: 'interview', label: 'Interview', count: interviewReached },
+      { key: 'offered', label: 'Offered', count: offeredCount },
+    ];
+  }, [statusCounts]);
 
   const funnelHasData = useMemo(
     () =>
@@ -265,7 +272,7 @@ export default function AdminDashboard() {
               type="button"
               onClick={() => loadDashboard({ silent: true })}
               disabled={refreshing}
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-[#292938] bg-[#181821] px-3.5 text-sm font-medium text-[#C5C7D0] transition-colors duration-150 hover:bg-[#292938] hover:text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-[#262636] bg-[#14141D] px-3.5 text-sm font-medium text-[#D4D6E0] transition-colors duration-150 hover:bg-[#1B1B26] hover:text-[#F7F7FA] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
             >
               <RefreshCw
                 className={`h-4 w-4 ${refreshing ? 'motion-safe:animate-spin' : ''}`}
@@ -275,7 +282,7 @@ export default function AdminDashboard() {
             </button>
             <Link
               to="/admin/jobs?moderationStatus=pending_review"
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-[#8275FF] px-4 text-sm font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#9388FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+              className="inline-flex h-10 items-center gap-2 rounded-md bg-[#8275FF] px-4 text-sm font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#968BFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
             >
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
               <span>Moderate Jobs</span>
@@ -293,57 +300,44 @@ export default function AdminDashboard() {
       )}
 
       {!overviewError && (
-        <section aria-label="Platform KPIs" className="space-y-2">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {kpis.map((item) => (
-              <KpiCard
-                key={item.label}
-                label={item.label}
-                value={item.value}
-                icon={item.icon}
-                tone={item.tone}
-                to={item.to}
-                hint={item.hint}
-                className="animate-cb-scale-in"
-              />
-            ))}
-          </div>
+        <div className="space-y-2">
+          <TelemetryRail ariaLabel="Platform KPIs" items={kpis} />
           {allKpisZero && (
-            <p className="text-xs text-[#C5C7D0]/80">
+            <p className="text-xs text-[#9FA3B8]">
               No placement cycle records yet. Metrics will populate as students and recruiters join.
             </p>
           )}
-        </section>
+        </div>
       )}
 
-      <section aria-label="Operational Queues and Shortcuts" className="animate-cb-fade-up">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#C5C7D0]">
-          Operational Queues &amp; Shortcuts
+      <section aria-label="Operational Queues and Shortcuts">
+        <h2 className="mb-3 font-display text-sm font-semibold text-[#D4D6E0]">
+          Operational Queues
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Link
             to="/admin/users"
-            className="group flex flex-col justify-between rounded-lg border border-[#292938] bg-[#181821] p-5 transition-colors duration-150 hover:border-[#8275FF]/60 hover:bg-[#1E1E2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+            className="group flex flex-col justify-between rounded-xl border border-[#262636] bg-[#14141D] p-5 transition-colors duration-150 hover:border-[#8275FF]/60 hover:bg-[#1B1B26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#292938] bg-[#0B0B10] text-[#8275FF]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#262636] bg-[#0B0B10] text-[#A89FFF]">
                 <Users className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-white">User Governance</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#C5C7D0]/85">
-                  Activate or suspend student and recruiter accounts (AuditLog-backed).
+                <h3 className="text-sm font-semibold text-[#F7F7FA]">User Governance</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9FA3B8]">
+                  Activate or suspend student and recruiter accounts with full audit history.
                 </p>
               </div>
             </div>
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#8275FF] group-hover:underline">
-              Manage Users <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="mt-4 text-xs font-medium text-[#A89FFF] group-hover:underline">
+              Manage Users
             </span>
           </Link>
 
           <Link
             to="/admin/jobs?moderationStatus=pending_review"
-            className="group flex flex-col justify-between rounded-lg border border-[#292938] bg-[#181821] p-5 transition-colors duration-150 hover:border-[#FF792F]/60 hover:bg-[#1E1E2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+            className="group flex flex-col justify-between rounded-xl border border-[#262636] bg-[#14141D] p-5 transition-colors duration-150 hover:border-[#FF792F]/60 hover:bg-[#1B1B26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -351,9 +345,9 @@ export default function AdminDashboard() {
                   <ShieldAlert className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-white">Job Moderation</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#C5C7D0]/85">
-                    Review pending_review and flagged job postings across the portal.
+                  <h3 className="text-sm font-semibold text-[#F7F7FA]">Job Moderation</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#9FA3B8]">
+                    Review pending and flagged job postings before student visibility.
                   </p>
                 </div>
               </div>
@@ -361,28 +355,28 @@ export default function AdminDashboard() {
                 {pendingTotal} pending
               </span>
             </div>
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#FF792F] group-hover:underline">
-              Open Queue <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="mt-4 text-xs font-medium text-[#FF792F] group-hover:underline">
+              Open Queue
             </span>
           </Link>
 
           <Link
             to="/admin/analytics"
-            className="group flex flex-col justify-between rounded-lg border border-[#292938] bg-[#181821] p-5 transition-colors duration-150 hover:border-[#8275FF]/60 hover:bg-[#1E1E2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
+            className="group flex flex-col justify-between rounded-xl border border-[#262636] bg-[#14141D] p-5 transition-colors duration-150 hover:border-[#8275FF]/60 hover:bg-[#1B1B26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#292938] bg-[#0B0B10] text-[#8275FF]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#262636] bg-[#0B0B10] text-[#A89FFF]">
                 <BarChart3 className="h-4 w-4" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-white">Placement Analytics</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#C5C7D0]/85">
+                <h3 className="text-sm font-semibold text-[#F7F7FA]">Placement Analytics</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#9FA3B8]">
                   Inspect placement rates by branch, funnel conversion, and top skills.
                 </p>
               </div>
             </div>
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#8275FF] group-hover:underline">
-              View Analytics <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="mt-4 text-xs font-medium text-[#A89FFF] group-hover:underline">
+              View Analytics
             </span>
           </Link>
         </div>
@@ -390,22 +384,22 @@ export default function AdminDashboard() {
 
       <section
         aria-label="Recent Moderation and Pipeline Snapshot"
-        className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-cb-fade-up"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
       >
         {/* Pending Moderation Queue */}
-        <div className="flex flex-col rounded-xl border border-[#292938] bg-[#181821] p-5">
-          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#292938] pb-3">
+        <div className="flex flex-col rounded-xl border border-[#262636] bg-[#14141D] p-5">
+          <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#262636] pb-3">
             <div>
-              <h2 className="text-sm font-semibold text-white">
+              <h2 className="font-display text-sm font-semibold text-[#F7F7FA]">
                 Pending Job Moderation Queue
               </h2>
-              <p className="mt-0.5 text-xs text-[#C5C7D0]/75">
+              <p className="mt-0.5 text-xs text-[#9FA3B8]">
                 Top 5 postings awaiting compliance approval
               </p>
             </div>
             <Link
               to="/admin/jobs?moderationStatus=pending_review"
-              className="text-xs font-medium text-[#8275FF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+              className="text-xs font-medium text-[#A89FFF] hover:text-[#C2BCFF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
             >
               View all ({pendingTotal})
             </Link>
@@ -421,10 +415,10 @@ export default function AdminDashboard() {
               icon={<CheckCircle2 className="h-5 w-5 text-emerald-400" />}
               title="All caught up"
               description="No job postings are currently awaiting review."
-              className="flex-1 border-[#292938] bg-[#0B0B10] py-8"
+              className="flex-1 border-[#262636] bg-[#0B0B10] py-8"
             />
           ) : (
-            <ul className="divide-y divide-[#292938]">
+            <ul className="divide-y divide-[#262636]">
               {pendingJobs.map((job) => {
                 const id = job._id || job.id;
                 return (
@@ -434,15 +428,15 @@ export default function AdminDashboard() {
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate text-sm font-medium text-white">
+                        <p className="truncate text-sm font-medium text-[#F7F7FA]">
                           {job.title}
                         </p>
                         <StatusBadge status={job.moderationStatus || 'pending_review'} />
                       </div>
-                      <p className="mt-0.5 text-xs text-[#C5C7D0]/80">
+                      <p className="mt-0.5 text-xs text-[#D4D6E0]">
                         {job.companyName || 'Recruiter'} · {job.location || 'Location N/A'}
                         {job.deadline && (
-                          <span className="ml-2 font-mono tabular-nums text-[#8E92A4]">
+                          <span className="ml-2 font-mono tabular-nums text-[#9FA3B8]">
                             Due {formatDate(job.deadline)}
                           </span>
                         )}
@@ -452,7 +446,7 @@ export default function AdminDashboard() {
                     <div className="flex shrink-0 items-center gap-2">
                       <Link
                         to="/admin/jobs?moderationStatus=pending_review"
-                        className="inline-flex h-9 items-center rounded-md border border-[#292938] bg-[#0B0B10] px-3 text-xs font-medium text-[#C5C7D0] transition-colors hover:bg-[#292938] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                        className="inline-flex h-9 items-center rounded-md border border-[#262636] bg-[#0B0B10] px-3 text-xs font-medium text-[#D4D6E0] transition-colors hover:bg-[#1B1B26] hover:text-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                       >
                         Review
                       </Link>
@@ -463,7 +457,7 @@ export default function AdminDashboard() {
                           setApproveReason('');
                           setApproveError(null);
                         }}
-                        className="inline-flex h-9 items-center rounded-md bg-[#8275FF] px-3 text-xs font-semibold text-[#0B0B10] transition-colors hover:bg-[#9388FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                        className="inline-flex h-9 items-center rounded-md bg-[#8275FF] px-3 text-xs font-semibold text-[#0B0B10] transition-colors hover:bg-[#968BFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                       >
                         Approve
                       </button>
@@ -478,7 +472,7 @@ export default function AdminDashboard() {
         {/* Application Pipeline Snapshot */}
         <ChartContainer
           title="Application Pipeline Snapshot"
-          subtitle="Platform-wide stage conversion from placement analytics"
+          subtitle="Platform-wide cumulative progression from placement analytics"
           unavailable={Boolean(analyticsError)}
           unavailableMessage={
             analyticsError?.message || 'Unable to load placement pipeline analytics.'
@@ -488,7 +482,7 @@ export default function AdminDashboard() {
           tableData={{
             columns: [
               { key: 'stage', label: 'Stage' },
-              { key: 'count', label: 'Count', numeric: true },
+              { key: 'count', label: 'Count', align: 'right' },
             ],
             rows: [
               { stage: 'Applied', count: statusCounts.applied },
@@ -506,7 +500,7 @@ export default function AdminDashboard() {
 
       <section
         aria-label="Placement Rate and Branch Distribution"
-        className="grid grid-cols-1 gap-6 lg:grid-cols-12 animate-cb-fade-up"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-12"
       >
         <ChartContainer
           title="Overall Placement Rate"
@@ -530,7 +524,7 @@ export default function AdminDashboard() {
           }}
           className="lg:col-span-4"
         >
-          <div className="flex min-h-[180px] flex-col items-center justify-center gap-4 rounded-lg border border-[#292938] bg-[#0B0B10] p-4">
+          <div className="flex min-h-[180px] flex-col items-center justify-center gap-4 rounded-lg border border-[#262636] bg-[#0B0B10] p-4">
             <CircularProgressRing
               value={placementRate}
               max={100}
@@ -540,17 +534,17 @@ export default function AdminDashboard() {
               sublabel={`${placedStudents}/${totalStudents}`}
               accentColor="#8275FF"
             />
-            <div className="flex items-center gap-4 text-xs text-[#C5C7D0]">
+            <div className="flex items-center gap-4 text-xs text-[#D4D6E0]">
               <span>
                 Placed:{' '}
-                <strong className="font-mono tabular-nums text-[#F4F4F8]">
+                <strong className="font-mono tabular-nums text-[#F7F7FA]">
                   {placedStudents}
                 </strong>
               </span>
-              <span className="text-[#3A3A4E]">·</span>
+              <span className="text-[#36364C]">·</span>
               <span>
                 Total:{' '}
-                <strong className="font-mono tabular-nums text-[#F4F4F8]">
+                <strong className="font-mono tabular-nums text-[#F7F7FA]">
                   {totalStudents}
                 </strong>
               </span>
@@ -597,15 +591,6 @@ export default function AdminDashboard() {
           />
         </ChartContainer>
       </section>
-
-      {/* Honest unavailable state for unbacked metrics */}
-      <ChartContainer
-        title="Placed Salary Distribution & Period-over-Period Deltas"
-        subtitle="Compensation bands and historical % change metrics"
-        unavailable
-        unavailableMessage="Placed-salary distribution and period-over-period % change deltas are not provided by /api/v1/admin/overview or /api/v1/admin/analytics/placements."
-        className="animate-cb-fade-up"
-      />
 
       <ConfirmationDialog
         open={Boolean(approveTarget)}

@@ -26,6 +26,7 @@ function registerConnectionListeners() {
 
 export async function connectDB(uri = env.MONGODB_URI) {
   mongoose.set('strictQuery', true);
+  mongoose.set('sanitizeFilter', true);
   registerConnectionListeners();
 
   await mongoose.connect(uri, MONGO_OPTIONS);

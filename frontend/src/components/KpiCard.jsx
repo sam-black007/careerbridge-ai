@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom';
 
 const TONE_CLASSES = {
-  neutral: 'border-[#292938]',
+  neutral: 'border-[#262636]',
   primary: 'border-[#8275FF]/40',
   success: 'border-emerald-800/70',
   warning: 'border-[#FF792F]/40',
 };
 
 const ICON_TONE_CLASSES = {
-  neutral: 'text-[#8E92A4]',
-  primary: 'text-[#8275FF]',
+  neutral: 'text-[#9FA3B8]',
+  primary: 'text-[#A89FFF]',
   success: 'text-emerald-400',
   warning: 'text-[#FF792F]',
 };
@@ -29,7 +29,7 @@ export default function KpiCard({
   const content = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium uppercase tracking-wider text-[#8E92A4]">
+        <span className="text-xs font-medium text-[#9FA3B8]">
           {label}
         </span>
         {icon && (
@@ -38,10 +38,10 @@ export default function KpiCard({
           </span>
         )}
       </div>
-      <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#F4F4F8]">
+      <p className="mt-2 font-display text-2xl font-semibold tabular-nums text-[#F7F7FA]">
         {value}
       </p>
-      {hint && <p className="mt-1 text-xs text-[#C5C7D0]">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-[#D4D6E0]">{hint}</p>}
     </>
   );
 
@@ -49,7 +49,7 @@ export default function KpiCard({
     return (
       <Link
         to={to}
-        className={`block rounded-lg border ${borderClass} bg-[#181821] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3A3A4E] hover:bg-[#1E1E2A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10] ${className}`}
+        className={`block rounded-lg border ${borderClass} bg-[#14141D] p-5 transition-colors duration-150 hover:border-[#36364C] hover:bg-[#1B1B26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10] ${className}`}
       >
         {content}
       </Link>
@@ -58,7 +58,7 @@ export default function KpiCard({
 
   return (
     <div
-      className={`rounded-lg border ${borderClass} bg-[#181821] p-5 transition-all duration-200 hover:border-[#3A3A4E] ${className}`}
+      className={`rounded-lg border ${borderClass} bg-[#14141D] p-5 transition-colors duration-150 hover:border-[#36364C] ${className}`}
     >
       {content}
     </div>

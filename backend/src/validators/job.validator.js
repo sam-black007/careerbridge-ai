@@ -4,12 +4,12 @@ import { objectIdSchema, paginationQuerySchema } from './common.validator.js';
 
 const eligibilitySchema = z.object({
   minCgpa: z.coerce.number().min(0).max(10).default(0),
-  allowedBranches: z.array(z.string().trim().min(1)).default([]),
+  allowedBranches: z.array(z.string().trim().min(1).max(100)).max(100).default([]),
   allowedDegrees: z.array(z.enum(DEGREES)).default([]),
   maxBacklogs: z.coerce.number().int().min(0).nullable().optional(),
   graduationYears: z.array(z.coerce.number().int().min(2020).max(2035)).default([]),
-  requiredSkills: z.array(z.string().trim().min(1)).default([]),
-  workAuthorizationRequired: z.array(z.string().trim().min(1)).default([]),
+  requiredSkills: z.array(z.string().trim().min(1).max(100)).max(100).default([]),
+  workAuthorizationRequired: z.array(z.string().trim().min(1).max(100)).max(100).default([]),
 });
 
 export const createJobSchema = z.object({
@@ -22,7 +22,7 @@ export const createJobSchema = z.object({
   openingsCount: z.coerce.number().int().min(1).default(1),
   deadline: z.coerce.date(),
   eligibility: eligibilitySchema.default({}),
-  preferredSkills: z.array(z.string().trim().min(1)).default([]),
+  preferredSkills: z.array(z.string().trim().min(1).max(100)).max(100).default([]),
   status: z.enum(['draft', 'open']).optional(),
 });
 
@@ -37,8 +37,8 @@ export const jobIdParamsSchema = z.object({
 });
 
 export const listJobsQuerySchema = paginationQuerySchema.extend({
-  search: z.string().trim().optional(),
-  branch: z.string().trim().optional(),
+  search: z.string().trim().max(200).optional(),
+  branch: z.string().trim().max(100).optional(),
   jobType: z.enum(['full_time', 'internship', 'part_time', 'contract']).optional(),
   status: z.enum(['draft', 'open', 'paused', 'closed', 'filled']).optional(),
   eligibleOnly: z.enum(['true', 'false']).optional(),

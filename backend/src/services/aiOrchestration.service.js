@@ -1,4 +1,4 @@
-import { ROLES } from '../../../shared/constants.js';
+import { JOB_STATUSES, MODERATION_STATUSES, ROLES } from '../../../shared/constants.js';
 import { Application } from '../models/Application.model.js';
 import { Job } from '../models/Job.model.js';
 import { JobMatch } from '../models/JobMatch.model.js';
@@ -180,6 +180,11 @@ export async function matchJob(requester, jobId, { studentId: targetStudentId, r
   }
 
   let studentId = requester.id;
+  if (requester.role !== ROLES.RECRUITER && requester.role !== ROLES.ADMIN) {
+    if (job.status !== JOB_STATUSES.OPEN || job.moderationStatus !== MODERATION_STATUSES.APPROVED) {
+      throw new ForbiddenError('Matching is only available for open, approved jobs.');
+    }
+  }
   if (requester.role === ROLES.RECRUITER) {
     if (String(job.recruiterId) !== String(requester.id)) {
       throw new ForbiddenError('You can only run matching for your own job postings.');
@@ -187,13 +192,22 @@ export async function matchJob(requester, jobId, { studentId: targetStudentId, r
     if (!targetStudentId) {
       throw new UnprocessableEntityError('studentId is required when recruiter requests job match.');
     }
-    const applied = await Application.exists({
+    const application = await Application.findOne({
       jobId: job._id,
       studentId: targetStudentId,
       isDeleted: false,
-    });
-    if (!applied) {
+    })
+      .select('resumeId')
+      .lean();
+    if (!application) {
       throw new ForbiddenError('Recruiter can only match applicants for this job.');
+    }
+    if (
+      resumeId &&
+      application.resumeId &&
+      String(resumeId) !== String(application.resumeId)
+    ) {
+      throw new ForbiddenError('Recruiter can only match the resume submitted with this application.');
     }
     studentId = targetStudentId;
   }
@@ -352,6 +366,9 @@ export async function analyzeSkillGap(studentId, { jobId, resumeId }) {
   const job = await Job.findOne({ _id: jobId, isDeleted: false });
   if (!job) {
     throw new NotFoundError('Job not found.');
+  }
+  if (job.status !== JOB_STATUSES.OPEN || job.moderationStatus !== MODERATION_STATUSES.APPROVED) {
+    throw new ForbiddenError('Skill-gap analysis is only available for open, approved jobs.');
   }
 
   const studentProfile = await StudentProfile.findOne({ userId: studentId, isDeleted: false });

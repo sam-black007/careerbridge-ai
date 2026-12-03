@@ -105,9 +105,8 @@ export default function LineAreaTrendChart({
                   x={padding.left - 8}
                   y={y + 3}
                   textAnchor="end"
-                  fill="#C5C7D0"
-                  opacity="0.75"
-                  fontSize="10"
+                  fill="#9FA3B8"
+                  fontSize="10.5"
                 >
                   {valueFormatter(tick)}
                 </text>
@@ -158,9 +157,8 @@ export default function LineAreaTrendChart({
                     x={pt.x}
                     y={baselineY + 16}
                     textAnchor="middle"
-                    fill="#C5C7D0"
-                    opacity="0.75"
-                    fontSize="10"
+                    fill="#9FA3B8"
+                    fontSize="10.5"
                   >
                     {pt.label}
                   </text>

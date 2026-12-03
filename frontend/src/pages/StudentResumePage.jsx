@@ -250,7 +250,7 @@ export default function StudentResumePage() {
               <p className="mt-2 text-sm font-medium text-[#F4F4F8]">
                 Drop PDF here or browse
               </p>
-              <p className="mt-1 font-mono text-xs text-[#8E92A4]">
+              <p className="mt-1 font-mono text-xs text-[#9FA3B8]">
                 Max 5 MB · application/pdf
               </p>
 
@@ -314,7 +314,7 @@ export default function StudentResumePage() {
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#8E92A4]">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#9FA3B8]">
                           <span>Uploaded {formatDate(r.createdAt)}</span>
                           <StatusBadge status={parseStatus} />
                         </div>
@@ -337,7 +337,7 @@ export default function StudentResumePage() {
                             setDeleteTarget(r);
                           }}
                           aria-label={`Delete ${filename}`}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#292938] bg-[#0B0B10] text-[#8E92A4] transition-colors hover:border-rose-800/70 hover:bg-rose-950/60 hover:text-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#292938] bg-[#0B0B10] text-[#9FA3B8] transition-colors hover:border-rose-800/70 hover:bg-rose-950/60 hover:text-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -357,7 +357,7 @@ export default function StudentResumePage() {
               <h2 className="text-base font-semibold text-[#F4F4F8]">
                 Grounded AI Analysis Result
               </h2>
-              <p className="mt-0.5 text-xs text-[#8E92A4]">
+              <p className="mt-0.5 text-xs text-[#9FA3B8]">
                 Strictly extracted from uploaded PDF text — missing fields are never fabricated.
               </p>
             </div>
@@ -385,7 +385,7 @@ export default function StudentResumePage() {
             <div className="mt-5 space-y-6 text-sm">
               {/* Summary */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                <h3 className="text-xs font-semibold text-[#9FA3B8]">
                   Summary
                 </h3>
                 <p className="mt-1.5 leading-relaxed text-[#C5C7D0]">
@@ -395,13 +395,13 @@ export default function StudentResumePage() {
 
               {/* Extracted Skills (Technical / Tools / Soft) */}
               <div className="space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                <h3 className="text-xs font-semibold text-[#9FA3B8]">
                   Extracted Skills
                 </h3>
 
                 <div className="space-y-2.5 rounded-lg border border-[#292938] bg-[#0B0B10] p-4">
                   <div>
-                    <span className="text-xs font-medium text-[#8E92A4]">Technical:</span>
+                    <span className="text-xs font-medium text-[#9FA3B8]">Technical:</span>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {technicalSkills.length > 0 ? (
                         technicalSkills.map((skill) => (
@@ -413,13 +413,13 @@ export default function StudentResumePage() {
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-[#8E92A4]">Not specified</span>
+                        <span className="text-xs text-[#9FA3B8]">Not specified</span>
                       )}
                     </div>
                   </div>
 
                   <div>
-                    <span className="text-xs font-medium text-[#8E92A4]">Tools:</span>
+                    <span className="text-xs font-medium text-[#9FA3B8]">Tools:</span>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {toolSkills.length > 0 ? (
                         toolSkills.map((skill) => (
@@ -431,13 +431,13 @@ export default function StudentResumePage() {
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-[#8E92A4]">Not specified</span>
+                        <span className="text-xs text-[#9FA3B8]">Not specified</span>
                       )}
                     </div>
                   </div>
 
                   <div>
-                    <span className="text-xs font-medium text-[#8E92A4]">Soft:</span>
+                    <span className="text-xs font-medium text-[#9FA3B8]">Soft:</span>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {softSkills.length > 0 ? (
                         softSkills.map((skill) => (
@@ -449,7 +449,7 @@ export default function StudentResumePage() {
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-[#8E92A4]">Not specified</span>
+                        <span className="text-xs text-[#9FA3B8]">Not specified</span>
                       )}
                     </div>
                   </div>
@@ -459,7 +459,7 @@ export default function StudentResumePage() {
               {/* Education & Experience */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                  <h3 className="text-xs font-semibold text-[#9FA3B8]">
                     Education ({extracted.education?.length || 0})
                   </h3>
                   {extracted.education?.length ? (
@@ -475,7 +475,7 @@ export default function StudentResumePage() {
                           <p className="mt-0.5 text-[#C5C7D0]">
                             {formatValue(edu.institution)}
                           </p>
-                          <p className="mt-1 font-mono text-[#8E92A4]">
+                          <p className="mt-1 font-mono text-[#9FA3B8]">
                             CGPA: {formatValue(edu.cgpa)}
                             {edu.startYear || edu.endYear
                               ? ` · ${formatValue(edu.startYear, '?')}–${formatValue(edu.endYear, '?')}`
@@ -485,12 +485,12 @@ export default function StudentResumePage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-xs text-[#8E92A4]">None extracted from resume</p>
+                    <p className="mt-2 text-xs text-[#9FA3B8]">None extracted from resume</p>
                   )}
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                  <h3 className="text-xs font-semibold text-[#9FA3B8]">
                     Experience ({extracted.experience?.length || 0})
                   </h3>
                   {extracted.experience?.length ? (
@@ -506,14 +506,14 @@ export default function StudentResumePage() {
                           <p className="mt-0.5 text-[#C5C7D0]">
                             {formatValue(exp.organization)}
                           </p>
-                          <p className="mt-1 font-mono text-[#8E92A4]">
+                          <p className="mt-1 font-mono text-[#9FA3B8]">
                             {formatValue(exp.duration)}
                           </p>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-xs text-[#8E92A4]">None extracted from resume</p>
+                    <p className="mt-2 text-xs text-[#9FA3B8]">None extracted from resume</p>
                   )}
                 </div>
               </div>
@@ -521,7 +521,7 @@ export default function StudentResumePage() {
               {/* Projects & Certifications */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                  <h3 className="text-xs font-semibold text-[#9FA3B8]">
                     Projects ({extracted.projects?.length || 0})
                   </h3>
                   {extracted.projects?.length ? (
@@ -538,7 +538,7 @@ export default function StudentResumePage() {
                             <p className="mt-1 text-[#C5C7D0]">{proj.description}</p>
                           )}
                           {proj.technologies?.length > 0 && (
-                            <p className="mt-1 font-mono text-[#8E92A4]">
+                            <p className="mt-1 font-mono text-[#9FA3B8]">
                               {proj.technologies.join(' · ')}
                             </p>
                           )}
@@ -546,12 +546,12 @@ export default function StudentResumePage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-xs text-[#8E92A4]">None extracted from resume</p>
+                    <p className="mt-2 text-xs text-[#9FA3B8]">None extracted from resume</p>
                   )}
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                  <h3 className="text-xs font-semibold text-[#9FA3B8]">
                     Certifications ({extracted.certifications?.length || 0})
                   </h3>
                   {extracted.certifications?.length ? (
@@ -568,7 +568,7 @@ export default function StudentResumePage() {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-xs text-[#8E92A4]">None extracted from resume</p>
+                    <p className="mt-2 text-xs text-[#9FA3B8]">None extracted from resume</p>
                   )}
                 </div>
               </div>
@@ -599,7 +599,7 @@ export default function StudentResumePage() {
         </div>
 
         {analyses.length === 0 ? (
-          <p className="text-xs text-[#8E92A4]">
+          <p className="text-xs text-[#9FA3B8]">
             No AI resume analyses recorded yet.
           </p>
         ) : (
@@ -607,7 +607,7 @@ export default function StudentResumePage() {
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-[#292938] text-left text-xs">
                 <thead>
-                  <tr className="text-[#8E92A4] uppercase tracking-wider">
+                  <tr className="text-[#9FA3B8]">
                     <th scope="col" className="py-2.5 pr-4 font-medium">Date</th>
                     <th scope="col" className="py-2.5 pr-4 font-medium">Status</th>
                     <th scope="col" className="py-2.5 pr-4 font-medium">Technical Skills</th>
@@ -651,7 +651,7 @@ export default function StudentResumePage() {
             </div>
 
             {analysesPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-[#292938] pt-3 text-xs text-[#8E92A4]">
+              <div className="flex items-center justify-between border-t border-[#292938] pt-3 text-xs text-[#9FA3B8]">
                 <span className="font-mono">
                   Page {analysesPagination.page} of {analysesPagination.totalPages}
                 </span>

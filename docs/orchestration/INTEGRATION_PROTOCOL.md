@@ -4,15 +4,16 @@ This protocol governs how the Master Orchestrator, Specialist Agents, QA, and In
 
 ---
 
-## 1. Contract-First Parallelism
+## 1. Contract-First Parallelism (Default Mode)
 
-1. **Freeze Contracts Before Fan-Out:** Before dispatching Backend, Frontend, or AI Engineers in parallel, the Master Orchestrator (with Integration Engineer / `gateway` / `schema`) freezes:
+1. **Parallel-First Fan-Out:** Always execute independent workstreams concurrently by dispatching multiple specialist `invoke_subagent` calls in the same turn rather than running specialists sequentially.
+2. **Freeze Contracts Before Fan-Out:** Before dispatching Backend, Frontend, or AI Engineers in parallel, the Master Orchestrator (with Integration Engineer / `gateway` / `schema`) freezes:
    - REST endpoints, HTTP methods, request/response JSON schemas, and error codes.
    - Mongoose data models and DTO shapes.
    - AI service input/output TypeScript/JSDoc interfaces and validation schemas.
-2. **Disjoint Write Scopes:** Concurrent writers must either:
-   - Run in isolated `Workspace: "branch"` clones (when Git is initialized), **or**
-   - Hold strictly non-overlapping directory/file write scopes.
+3. **Disjoint Write Scopes:** Concurrent writers must either:
+   - Run in isolated `Workspace: "branch"` clones (Git is initialized), **or**
+   - Hold strictly non-overlapping directory/file write scopes under `Workspace: "inherit"`.
 
 ---
 

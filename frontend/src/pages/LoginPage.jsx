@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { GraduationCap, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_HOME_PATHS } from '../utils/constants';
+import AuthShell from '../components/AuthShell';
 import ErrorBanner from '../components/ErrorBanner';
 import FormField, { getFormInputClassName } from '../components/FormField';
 import { useToast } from '../components/Toast';
@@ -50,6 +51,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -114,108 +116,109 @@ export default function LoginPage() {
   const passwordError = fieldErrors.password || error?.fieldErrors?.password;
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#0B0B10] px-4 py-12 text-[#C5C7D0] sm:px-6 lg:px-8">
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
+    <AuthShell
+      title="Sign in to CareerBridge AI"
+      subtitle="Access your student, recruiter, or placement cell workspace."
+    >
+      {sessionMessage && (
+        <ErrorBanner
+          variant="warning"
+          message={sessionMessage}
+          onDismiss={dismissSessionMessage}
+        />
+      )}
 
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-md focus:outline-none">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#8275FF] text-[#0B0B10]">
-            <GraduationCap className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#F4F4F8]">
-            Sign in to CareerBridge AI
-          </h1>
-          <p className="mt-1 text-sm text-[#8E92A4]">
-            University Placement &amp; Talent Intelligence Portal
-          </p>
-        </div>
+      {error && (
+        <ErrorBanner
+          message={error.message}
+          details={error.details}
+        />
+      )}
 
-        <div className="space-y-5 rounded-lg border border-[#292938] bg-[#181821] p-6 sm:p-8">
-          {sessionMessage && (
-            <ErrorBanner
-              variant="warning"
-              message={sessionMessage}
-              onDismiss={dismissSessionMessage}
-            />
-          )}
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <FormField
+          id="login-email"
+          label="Email address"
+          required
+          error={emailError}
+        >
+          <input
+            ref={emailRef}
+            type="email"
+            autoComplete="email"
+            required
+            disabled={submitting}
+            value={email}
+            onChange={(e) => handleFieldChange('email', e.target.value)}
+            onBlur={(e) => handleFieldBlur('email', e.target.value)}
+            className={getFormInputClassName(Boolean(emailError))}
+            placeholder="you@university.edu"
+          />
+        </FormField>
 
-          {error && (
-            <ErrorBanner
-              message={error.message}
-              details={error.details}
-            />
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            <FormField
-              id="login-email"
-              label="Email address"
-              required
-              error={emailError}
-            >
+        <FormField
+          id="login-password"
+          label="Password"
+          required
+          error={passwordError}
+        >
+          {(a11yProps) => (
+            <div className="relative">
               <input
-                ref={emailRef}
-                type="email"
-                autoComplete="email"
-                required
-                disabled={submitting}
-                value={email}
-                onChange={(e) => handleFieldChange('email', e.target.value)}
-                onBlur={(e) => handleFieldBlur('email', e.target.value)}
-                className={getFormInputClassName(Boolean(emailError))}
-                placeholder="you@university.edu"
-              />
-            </FormField>
-
-            <FormField
-              id="login-password"
-              label="Password"
-              required
-              error={passwordError}
-            >
-              <input
+                {...a11yProps}
                 ref={passwordRef}
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 required
                 disabled={submitting}
                 value={password}
                 onChange={(e) => handleFieldChange('password', e.target.value)}
                 onBlur={(e) => handleFieldBlur('password', e.target.value)}
-                className={getFormInputClassName(Boolean(passwordError))}
-                placeholder="••••••••"
+                className={getFormInputClassName(Boolean(passwordError), 'pr-10')}
+                placeholder="Enter your password"
               />
-            </FormField>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#9FA3B8] transition-colors hover:text-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          )}
+        </FormField>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              aria-busy={submitting}
-              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#8275FF] px-4 text-sm font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#9388FF] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
-            >
-              {submitting && (
-                <Loader2
-                  className="h-4 w-4 animate-spin motion-reduce:animate-none"
-                  aria-hidden="true"
-                />
-              )}
-              {submitting ? 'Signing in…' : 'Sign In'}
-            </button>
-          </form>
+        <button
+          type="submit"
+          disabled={submitting}
+          aria-busy={submitting}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-[#8275FF] px-4 text-sm font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#968BFF] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14141D]"
+        >
+          {submitting && (
+            <Loader2
+              className="h-4 w-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          )}
+          {submitting ? 'Signing in…' : 'Sign In'}
+        </button>
+      </form>
 
-          <p className="text-center text-sm text-[#C5C7D0]">
-            New to CareerBridge AI?{' '}
-            <Link
-              to="/register"
-              className="rounded-sm font-medium text-[#8275FF] transition-colors duration-150 hover:text-[#9388FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
-            >
-              Create an account
-            </Link>
-          </p>
-        </div>
-      </main>
-    </div>
+      <p className="text-center text-sm text-[#D4D6E0]">
+        New to CareerBridge AI?{' '}
+        <Link
+          to="/register"
+          className="rounded-sm font-medium text-[#A89FFF] transition-colors duration-150 hover:text-[#C2BCFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14141D]"
+        >
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

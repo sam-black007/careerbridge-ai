@@ -175,7 +175,7 @@ export default function AdminJobsPage() {
       render: (row) => (
         <div className="min-w-0">
           <p className="truncate font-medium text-[#F4F4F8]">{row.title}</p>
-          <p className="truncate text-xs text-[#8E92A4]">
+          <p className="truncate text-xs text-cb-muted">
             {row.companyName || 'Recruiter'} · {row.location || 'Location N/A'}
           </p>
         </div>
@@ -199,7 +199,7 @@ export default function AdminJobsPage() {
       key: 'deadline',
       header: 'Deadline',
       render: (row) => (
-        <span className="font-mono text-xs tabular-nums text-[#8E92A4]">
+        <span className="font-mono text-xs tabular-nums text-cb-muted">
           {formatDate(row.deadline)}
         </span>
       ),
@@ -406,19 +406,19 @@ export default function AdminJobsPage() {
 
             <dl className="grid grid-cols-2 gap-3 rounded-lg border border-[#292938] bg-[#0B0B10] p-4 text-xs">
               <div>
-                <dt className="text-[#8E92A4]">Deadline</dt>
+                <dt className="text-cb-muted">Deadline</dt>
                 <dd className="mt-1 font-mono tabular-nums text-[#F4F4F8]">
                   {formatDate(inspectJob.deadline)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#8E92A4]">Openings</dt>
+                <dt className="text-cb-muted">Openings</dt>
                 <dd className="mt-1 font-mono tabular-nums text-[#F4F4F8]">
                   {inspectJob.openingsCount ?? 1}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#8E92A4]">Package (LPA)</dt>
+                <dt className="text-cb-muted">Package (LPA)</dt>
                 <dd className="mt-1 font-mono tabular-nums text-[#F4F4F8]">
                   {inspectJob.packageLpa != null
                     ? `${inspectJob.packageLpa} LPA`
@@ -426,7 +426,7 @@ export default function AdminJobsPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[#8E92A4]">Applications</dt>
+                <dt className="text-cb-muted">Applications</dt>
                 <dd className="mt-1 font-mono tabular-nums text-[#F4F4F8]">
                   {inspectJob.applicationCount ?? 0}
                 </dd>
@@ -434,7 +434,7 @@ export default function AdminJobsPage() {
             </dl>
 
             <section className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+              <h3 className="text-xs font-semibold text-cb-muted">
                 Description
               </h3>
               <p className="whitespace-pre-line rounded-lg border border-[#292938] bg-[#0B0B10] p-4 text-sm leading-relaxed text-[#C5C7D0]">
@@ -443,24 +443,24 @@ export default function AdminJobsPage() {
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-                Eligibility Criteria
+              <h3 className="text-xs font-semibold text-cb-muted">
+                Eligibility criteria
               </h3>
               <dl className="space-y-2.5 rounded-lg border border-[#292938] bg-[#0B0B10] p-4 text-xs">
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#8E92A4]">Minimum CGPA</dt>
+                  <dt className="text-cb-muted">Minimum CGPA</dt>
                   <dd className="font-mono tabular-nums text-[#F4F4F8]">
                     {eligibility.minCgpa ?? 0}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#8E92A4]">Max Backlogs</dt>
+                  <dt className="text-cb-muted">Max Backlogs</dt>
                   <dd className="font-mono tabular-nums text-[#F4F4F8]">
                     {eligibility.maxBacklogs ?? 'No limit'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#8E92A4]">Allowed Branches</dt>
+                  <dt className="text-cb-muted">Allowed Branches</dt>
                   <dd className="mt-1 flex flex-wrap gap-1.5">
                     {Array.isArray(eligibility.allowedBranches) &&
                     eligibility.allowedBranches.length > 0 ? (
@@ -478,7 +478,7 @@ export default function AdminJobsPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#8E92A4]">Allowed Degrees</dt>
+                  <dt className="text-cb-muted">Allowed Degrees</dt>
                   <dd className="mt-1 flex flex-wrap gap-1.5">
                     {Array.isArray(eligibility.allowedDegrees) &&
                     eligibility.allowedDegrees.length > 0 ? (
@@ -496,7 +496,7 @@ export default function AdminJobsPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#8E92A4]">Required Skills</dt>
+                  <dt className="text-cb-muted">Required Skills</dt>
                   <dd className="mt-1 flex flex-wrap gap-1.5">
                     {Array.isArray(eligibility.requiredSkills) &&
                     eligibility.requiredSkills.length > 0 ? (
@@ -518,12 +518,12 @@ export default function AdminJobsPage() {
 
             {(inspectJob.moderationNotes || inspectJob.moderatedAt) && (
               <section className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
-                  Last Moderation Record
+                <h3 className="text-xs font-semibold text-cb-muted">
+                  Last moderation record
                 </h3>
                 <div className="rounded-lg border border-[#292938] bg-[#0B0B10] p-4 text-xs text-[#C5C7D0]">
                   {inspectJob.moderatedAt && (
-                    <p className="font-mono text-[#8E92A4]">
+                    <p className="font-mono text-cb-muted">
                       Moderated on {formatDate(inspectJob.moderatedAt)}
                     </p>
                   )}
@@ -575,10 +575,10 @@ export default function AdminJobsPage() {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Optional audit reason (recorded in AuditLog)..."
-                  className="w-full rounded-md border border-[#292938] bg-[#0B0B10] px-3 py-2 text-xs text-[#F4F4F8] placeholder:text-[#8E92A4] focus-visible:border-[#8275FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+                  className="w-full rounded-md border border-[#292938] bg-[#0B0B10] px-3 py-2 text-xs text-[#F4F4F8] placeholder:text-cb-muted focus-visible:border-[#8275FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                 />
               </span>
-              <span className="block text-xs text-[#8E92A4]">
+              <span className="block text-xs text-cb-muted">
                 This action is logged to the immutable placement audit trail.
               </span>
             </span>

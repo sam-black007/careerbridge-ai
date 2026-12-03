@@ -511,7 +511,7 @@ export default function StudentJobsPage() {
         />
 
         {workMode && (
-          <p className="flex items-center gap-1.5 px-1 text-xs text-[#8E92A4]">
+          <p className="flex items-center gap-1.5 px-1 text-xs text-[#9FA3B8]">
             <Info className="h-3.5 w-3.5 text-[#8275FF]" aria-hidden="true" />
             <span>
               Work Mode (<span className="font-medium text-[#C5C7D0]">{workMode}</span>) is a{' '}
@@ -574,11 +574,11 @@ export default function StudentJobsPage() {
                       <p className="text-sm text-[#C5C7D0]">
                         {formatValue(job.companyName, 'Campus Partner')} ·{' '}
                         {formatValue(job.location)} · {formatValue(job.workMode, 'onsite')} ·{' '}
-                        <span className="font-mono text-xs text-[#8E92A4]">
+                        <span className="font-mono text-xs text-[#9FA3B8]">
                           {formatValue(job.jobType, 'full_time')}
                         </span>
                       </p>
-                      <p className="text-xs text-[#8E92A4]">
+                      <p className="text-xs text-[#9FA3B8]">
                         Deadline:{' '}
                         <span className="font-mono text-[#C5C7D0]">
                           {formatDate(job.deadline)}
@@ -608,10 +608,10 @@ export default function StudentJobsPage() {
 
                       <div className="rounded-lg border border-[#292938] bg-[#0B0B10] px-3 py-1.5 text-xs">
                         {isEligible === false || scoringStatus === 'skipped_ineligible' ? (
-                          <span className="text-[#8E92A4]">AI Score: Skipped (Ineligible)</span>
+                          <span className="text-[#9FA3B8]">AI Score: Skipped (Ineligible)</span>
                         ) : matchScore !== undefined && matchScore !== null ? (
                           <div className="flex items-center gap-2">
-                            <span className="text-[#8E92A4]">AI Match:</span>
+                            <span className="text-[#9FA3B8]">AI Match:</span>
                             <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#292938]">
                               <div
                                 className="h-full rounded-full bg-[#8275FF]"
@@ -625,7 +625,7 @@ export default function StudentJobsPage() {
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[#8E92A4]">
+                          <span className="text-[#9FA3B8]">
                             AI Score: {scoringStatus === 'ai_unavailable' ? 'Unavailable' : 'On Demand'}
                           </span>
                         )}
@@ -692,7 +692,7 @@ export default function StudentJobsPage() {
           </div>
 
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-xl border border-[#292938] bg-[#181821] px-4 py-3 text-xs text-[#8E92A4]">
+            <div className="flex items-center justify-between rounded-xl border border-[#292938] bg-[#181821] px-4 py-3 text-xs text-[#9FA3B8]">
               <span className="font-mono">
                 Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
               </span>
@@ -851,7 +851,7 @@ export default function StudentJobsPage() {
                 {/* Deterministic Gate Checks */}
                 {gateChecks && (
                   <div className="space-y-2">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                    <h3 className="text-xs font-semibold text-[#9FA3B8]">
                       Layer 1 Deterministic Gate Checks
                     </h3>
                     <div className="divide-y divide-[#292938] rounded-lg border border-[#292938] bg-[#0B0B10]">
@@ -875,7 +875,7 @@ export default function StudentJobsPage() {
                 {drawer.matchData?.ranking && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                      <h3 className="text-xs font-semibold text-[#9FA3B8]">
                         Layer 2 AI Ranking Breakdown
                       </h3>
                       <span className="font-mono text-sm font-semibold text-[#8275FF]">
@@ -892,7 +892,7 @@ export default function StudentJobsPage() {
 
                 {/* Job Description */}
                 <div className="space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                  <h3 className="text-xs font-semibold text-[#9FA3B8]">
                     Role Description
                   </h3>
                   <p className="whitespace-pre-line text-xs leading-relaxed text-[#C5C7D0]">
@@ -912,7 +912,7 @@ export default function StudentJobsPage() {
           ) : drawer.gapData ? (
             <div className="space-y-5">
               <div>
-                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   Matched Skills ({drawer.gapData.matchedSkills?.length || 0})
                 </h3>
@@ -927,13 +927,13 @@ export default function StudentJobsPage() {
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-[#8E92A4]">None detected</span>
+                    <span className="text-xs text-[#9FA3B8]">None detected</span>
                   )}
                 </div>
               </div>
 
               <div>
-                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-rose-400">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold text-rose-400">
                   <XCircle className="h-4 w-4" aria-hidden="true" />
                   Missing Required Skills ({drawer.gapData.missingRequiredSkills?.length || 0})
                 </h3>
@@ -948,14 +948,14 @@ export default function StudentJobsPage() {
                       </span>
                     ))
                   ) : (
-                    <span className="text-xs text-[#8E92A4]">All required skills matched</span>
+                    <span className="text-xs text-[#9FA3B8]">All required skills matched</span>
                   )}
                 </div>
               </div>
 
               {drawer.gapData.missingPreferredSkills?.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#FF792F]">
+                  <h3 className="text-xs font-semibold text-[#FF792F]">
                     Missing Preferred Skills
                   </h3>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -973,7 +973,7 @@ export default function StudentJobsPage() {
 
               {drawer.gapData.recommendations?.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#8E92A4]">
+                  <h3 className="text-xs font-semibold text-[#9FA3B8]">
                     Actionable Recommendations
                   </h3>
                   <ul className="mt-2 space-y-2.5">
@@ -1093,7 +1093,7 @@ export default function StudentJobsPage() {
               value={applyModal.coverNote}
               onChange={(e) => setApplyModal((prev) => ({ ...prev, coverNote: e.target.value }))}
               placeholder="Highlight relevant experience or project work..."
-              className="w-full rounded-md border border-[#292938] bg-[#0B0B10] p-3 text-sm text-[#C5C7D0] placeholder:text-[#8E92A4] focus-visible:border-[#8275FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
+              className="w-full rounded-md border border-[#292938] bg-[#0B0B10] p-3 text-sm text-[#C5C7D0] placeholder:text-[#9FA3B8] focus-visible:border-[#8275FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
             />
           </div>
         </form>
