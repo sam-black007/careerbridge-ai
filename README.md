@@ -14,7 +14,7 @@
 | Surface | URL | Notes |
 | --- | --- | --- |
 | **Live Web App (Vercel)** | https://careerbridge-ai-omega.vercel.app/ | React 18 + Vite SPA (`frontend/vercel.json`) |
-| **Backend API (Render)** | https://careerbridge-backend-0mun.onrender.com | Express API (`backend/`); requires `MONGODB_URI`, `JWT_SECRET`, `GEMINI_API_KEY` env vars |
+| **Backend API (Render)** | https://careerbridge-backend-0mun.onrender.com | Live Express API (`backend/`) connected to MongoDB Atlas & Gemini |
 | **GitHub Repository** | https://github.com/sam-black007/careerbridge-ai | `main` branch |
 
 ---
