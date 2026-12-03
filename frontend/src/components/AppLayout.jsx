@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Briefcase,
@@ -11,10 +11,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Plus,
   Search,
   ShieldCheck,
-  Upload,
   User,
   Users,
   X,
@@ -112,22 +110,6 @@ const ROLE_CONTEXT_LABELS = {
   [ROLES.RECRUITER]: 'Recruiter Portal',
   [ROLES.ADMIN]: 'Admin Console',
 };
-
-function getQuickAction(role, pathname) {
-  if (role === ROLES.STUDENT) {
-    if (pathname === '/student/resume') {
-      return { to: '/student/jobs', label: 'Explore Jobs', icon: Briefcase };
-    }
-    return { to: '/student/resume', label: 'Upload Resume', icon: Upload };
-  }
-  if (role === ROLES.RECRUITER) {
-    return { to: '/recruiter/jobs', label: 'New Job Posting', icon: Plus };
-  }
-  if (role === ROLES.ADMIN) {
-    return { to: '/admin/jobs', label: 'Moderate Jobs', icon: ShieldCheck };
-  }
-  return null;
-}
 
 function SidebarContent({ navGroups, role, user, onNavigate, onLogout }) {
   const roleContext = ROLE_CONTEXT_LABELS[role] || 'Workspace';
@@ -242,7 +224,6 @@ export default function AppLayout({ title }) {
 
   const navGroups = NAV_GROUPS_BY_ROLE[user?.role] || [];
   const breadcrumbs = BREADCRUMB_MAP[location.pathname] || null;
-  const quickAction = getQuickAction(user?.role, location.pathname);
 
   const commandItems = navGroups.flatMap((group) =>
     group.items.map((item) => ({ ...item, group: group.label }))
@@ -418,15 +399,6 @@ export default function AppLayout({ title }) {
                 Ctrl K
               </kbd>
             </button>
-            {quickAction && (
-              <Link
-                to={quickAction.to}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#8275FF] px-3 text-xs font-semibold text-[#0B0B10] transition-colors duration-150 hover:bg-[#968BFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B10]"
-              >
-                <quickAction.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">{quickAction.label}</span>
-              </Link>
-            )}
             <NotificationBell />
             <div className="hidden items-center gap-2 sm:flex">
               <StatusBadge

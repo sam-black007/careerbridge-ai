@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { isTopOverlay, popOverlay, pushOverlay } from './Modal';
 
 const WIDTH_CLASSES = {
   md: 'max-w-md',
@@ -29,8 +30,7 @@ export default function SlideOverDrawer({
     if (!open) return;
 
     previousActiveRef.current = document.activeElement;
-    const rootEl = document.getElementById('root');
-    if (rootEl) rootEl.setAttribute('inert', '');
+    pushOverlay(titleId);
 
     const focusTimer = setTimeout(() => {
       closeButtonRef.current?.focus();
@@ -38,7 +38,7 @@ export default function SlideOverDrawer({
 
     return () => {
       clearTimeout(focusTimer);
-      if (rootEl) rootEl.removeAttribute('inert');
+      popOverlay(titleId);
       if (
         previousActiveRef.current &&
         typeof previousActiveRef.current.focus === 'function'
@@ -46,21 +46,23 @@ export default function SlideOverDrawer({
         previousActiveRef.current.focus();
       }
     };
-  }, [open]);
+  }, [open, titleId]);
 
   useEffect(() => {
     if (!open) return;
 
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
+        if (!isTopOverlay(titleId)) return;
         if (!preventClose) {
           e.preventDefault();
+          e.stopImmediatePropagation?.();
           onClose?.();
         }
         return;
       }
 
-      if (e.key === 'Tab' && panelRef.current) {
+      if (e.key === 'Tab' && panelRef.current && isTopOverlay(titleId)) {
         const focusables = Array.from(
           panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
         );
@@ -81,7 +83,7 @@ export default function SlideOverDrawer({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, preventClose, onClose]);
+  }, [open, preventClose, onClose, titleId]);
 
   if (!open) return null;
 

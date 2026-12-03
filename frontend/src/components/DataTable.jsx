@@ -85,10 +85,23 @@ export default function DataTable({
               return (
                 <tr
                   key={rowKey}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  role={onRowClick ? 'button' : undefined}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (e) => {
+                          if (e.target !== e.currentTarget) return;
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onRowClick(row);
+                          }
+                        }
+                      : undefined
+                  }
                   className={
                     onRowClick
-                      ? 'cursor-pointer transition-colors duration-150 hover:bg-[#1B1B26]'
+                      ? 'cursor-pointer transition-colors duration-150 hover:bg-[#1B1B26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8275FF]'
                       : 'transition-colors duration-150 hover:bg-[#1B1B26]/60'
                   }
                 >

@@ -11,6 +11,27 @@ const SIZE_CLASSES = {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const OVERLAY_STACK = [];
+
+export function pushOverlay(token) {
+  OVERLAY_STACK.push(token);
+  const rootEl = document.getElementById('root');
+  if (rootEl) rootEl.setAttribute('inert', '');
+}
+
+export function popOverlay(token) {
+  const idx = OVERLAY_STACK.lastIndexOf(token);
+  if (idx !== -1) OVERLAY_STACK.splice(idx, 1);
+  if (OVERLAY_STACK.length === 0) {
+    const rootEl = document.getElementById('root');
+    if (rootEl) rootEl.removeAttribute('inert');
+  }
+}
+
+export function isTopOverlay(token) {
+  return OVERLAY_STACK.length > 0 && OVERLAY_STACK[OVERLAY_STACK.length - 1] === token;
+}
+
 export default function Modal({
   open,
   title,
@@ -30,8 +51,7 @@ export default function Modal({
     if (!open) return;
 
     previousActiveRef.current = document.activeElement;
-    const rootEl = document.getElementById('root');
-    if (rootEl) rootEl.setAttribute('inert', '');
+    pushOverlay(titleId);
 
     const focusTimer = setTimeout(() => {
       closeButtonRef.current?.focus();
@@ -39,7 +59,7 @@ export default function Modal({
 
     return () => {
       clearTimeout(focusTimer);
-      if (rootEl) rootEl.removeAttribute('inert');
+      popOverlay(titleId);
       if (
         previousActiveRef.current &&
         typeof previousActiveRef.current.focus === 'function'
@@ -47,21 +67,23 @@ export default function Modal({
         previousActiveRef.current.focus();
       }
     };
-  }, [open]);
+  }, [open, titleId]);
 
   useEffect(() => {
     if (!open) return;
 
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
+        if (!isTopOverlay(titleId)) return;
         if (!preventClose) {
           e.preventDefault();
+          e.stopImmediatePropagation?.();
           onClose?.();
         }
         return;
       }
 
-      if (e.key === 'Tab' && panelRef.current) {
+      if (e.key === 'Tab' && panelRef.current && isTopOverlay(titleId)) {
         const focusables = Array.from(
           panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
         );
@@ -82,7 +104,7 @@ export default function Modal({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, preventClose, onClose]);
+  }, [open, preventClose, onClose, titleId]);
 
   if (!open) return null;
 

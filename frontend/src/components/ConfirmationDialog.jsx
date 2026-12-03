@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Loader2 } from 'lucide-react';
+import { isTopOverlay, popOverlay, pushOverlay } from './Modal';
 
 const CONFIRM_VARIANT_CLASSES = {
   danger: 'bg-rose-700 text-white hover:bg-rose-600',
@@ -22,6 +23,8 @@ export default function ConfirmationDialog({
   error,
   onConfirm,
   onCancel,
+  formSlot,
+  children,
 }) {
   const titleId = useId();
   const descId = useId();
@@ -33,8 +36,7 @@ export default function ConfirmationDialog({
     if (!open) return;
 
     previousActiveRef.current = document.activeElement;
-    const rootEl = document.getElementById('root');
-    if (rootEl) rootEl.setAttribute('inert', '');
+    pushOverlay(titleId);
 
     const focusTimer = setTimeout(() => {
       cancelRef.current?.focus();
@@ -42,7 +44,7 @@ export default function ConfirmationDialog({
 
     return () => {
       clearTimeout(focusTimer);
-      if (rootEl) rootEl.removeAttribute('inert');
+      popOverlay(titleId);
       if (
         previousActiveRef.current &&
         typeof previousActiveRef.current.focus === 'function'
@@ -50,21 +52,23 @@ export default function ConfirmationDialog({
         previousActiveRef.current.focus();
       }
     };
-  }, [open]);
+  }, [open, titleId]);
 
   useEffect(() => {
     if (!open) return;
 
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
+        if (!isTopOverlay(titleId)) return;
         if (!isLoading) {
           e.preventDefault();
+          e.stopImmediatePropagation?.();
           onCancel?.();
         }
         return;
       }
 
-      if (e.key === 'Tab' && panelRef.current) {
+      if (e.key === 'Tab' && panelRef.current && isTopOverlay(titleId)) {
         const focusables = Array.from(
           panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR)
         );
@@ -85,7 +89,7 @@ export default function ConfirmationDialog({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, isLoading, onCancel]);
+  }, [open, isLoading, onCancel, titleId]);
 
   if (!open) return null;
 
@@ -106,7 +110,7 @@ export default function ConfirmationDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={descId}
+        aria-describedby={description ? descId : undefined}
         className="w-full max-w-md rounded-lg border border-[#292938] bg-[#181821] p-6 shadow-2xl shadow-black/60"
       >
         <div className="flex items-start gap-3">
@@ -129,14 +133,31 @@ export default function ConfirmationDialog({
             >
               {title}
             </h2>
-            <p
-              id={descId}
-              className="mt-1.5 text-sm leading-relaxed text-[#C5C7D0]"
-            >
-              {description}
-            </p>
+            {description &&
+              (typeof description === 'string' || typeof description === 'number' ? (
+                <p
+                  id={descId}
+                  className="mt-1.5 text-sm leading-relaxed text-[#C5C7D0]"
+                >
+                  {description}
+                </p>
+              ) : (
+                <div
+                  id={descId}
+                  className="mt-1.5 text-sm leading-relaxed text-[#C5C7D0]"
+                >
+                  {description}
+                </div>
+              ))}
           </div>
         </div>
+
+        {(formSlot || children) && (
+          <div className="mt-4 text-sm text-[#C5C7D0]">
+            {formSlot}
+            {children}
+          </div>
+        )}
 
         {error && (
           <p

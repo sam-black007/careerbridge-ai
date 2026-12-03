@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ROLES } from './utils/constants';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -33,19 +33,25 @@ class RouteErrorBoundary extends Component {
     return { hasError: true };
   }
 
+  componentDidUpdate(prevProps) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
+  }
+
   render() {
     if (this.state.hasError) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-[#0B0B10] px-4">
           <div className="max-w-md rounded-lg border border-[#292938] bg-[#181821] p-8 text-center">
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#FF792F]">
-              Chunk Load Error
+              Unexpected Error
             </p>
             <h1 className="mt-2 text-xl font-semibold text-[#F4F4F8]">
-              Unable to load this view
+              Something went wrong
             </h1>
             <p className="mt-2 text-sm text-[#C5C7D0]">
-              A page module failed to load. Check your connection and reload the page.
+              This view encountered an unexpected error. Try reloading the page or navigating to another section.
             </p>
             <button
               type="button"
@@ -124,60 +130,67 @@ function NotFoundPage() {
   );
 }
 
+function AppRoutesWithBoundary() {
+  const location = useLocation();
+  return (
+    <RouteErrorBoundary resetKey={location.pathname}>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
+          <Route path="/" element={<RootRedirect />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+
+          {/* Student Routes */}
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
+            <Route element={<AppLayout title="Student Portal" />}>
+              <Route path="/student/dashboard" element={<StudentDashboard />} />
+              <Route path="/student/profile" element={<StudentProfilePage />} />
+              <Route path="/student/resume" element={<StudentResumePage />} />
+              <Route path="/student/jobs" element={<StudentJobsPage />} />
+              <Route
+                path="/student/applications"
+                element={<StudentApplicationsPage />}
+              />
+            </Route>
+          </Route>
+
+          {/* Recruiter Routes */}
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.RECRUITER]} />}>
+            <Route element={<AppLayout title="Recruiter Portal" />}>
+              <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
+              <Route path="/recruiter/profile" element={<RecruiterProfilePage />} />
+              <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
+              <Route
+                path="/recruiter/applicants"
+                element={<RecruiterApplicantsPage />}
+              />
+            </Route>
+          </Route>
+
+          {/* Admin Routes */}
+          <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
+            <Route element={<AppLayout title="Placement Cell Admin" />}>
+              <Route path="/admin/dashboard" element={<AdminDashboard />} />
+              <Route path="/admin/users" element={<AdminUsersPage />} />
+              <Route path="/admin/jobs" element={<AdminJobsPage />} />
+              <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </RouteErrorBoundary>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
-          <RouteErrorBoundary>
-            <Suspense fallback={<RouteLoadingFallback />}>
-              <Routes>
-                <Route path="/" element={<RootRedirect />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/unauthorized" element={<UnauthorizedPage />} />
-
-                {/* Student Routes */}
-                <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
-                  <Route element={<AppLayout title="Student Portal" />}>
-                    <Route path="/student/dashboard" element={<StudentDashboard />} />
-                    <Route path="/student/profile" element={<StudentProfilePage />} />
-                    <Route path="/student/resume" element={<StudentResumePage />} />
-                    <Route path="/student/jobs" element={<StudentJobsPage />} />
-                    <Route
-                      path="/student/applications"
-                      element={<StudentApplicationsPage />}
-                    />
-                  </Route>
-                </Route>
-
-                {/* Recruiter Routes */}
-                <Route element={<ProtectedRoute allowedRoles={[ROLES.RECRUITER]} />}>
-                  <Route element={<AppLayout title="Recruiter Portal" />}>
-                    <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
-                    <Route path="/recruiter/profile" element={<RecruiterProfilePage />} />
-                    <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
-                    <Route
-                      path="/recruiter/applicants"
-                      element={<RecruiterApplicantsPage />}
-                    />
-                  </Route>
-                </Route>
-
-                {/* Admin Routes */}
-                <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
-                  <Route element={<AppLayout title="Placement Cell Admin" />}>
-                    <Route path="/admin/dashboard" element={<AdminDashboard />} />
-                    <Route path="/admin/users" element={<AdminUsersPage />} />
-                    <Route path="/admin/jobs" element={<AdminJobsPage />} />
-                    <Route path="/admin/analytics" element={<AdminAnalyticsPage />} />
-                  </Route>
-                </Route>
-
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </RouteErrorBoundary>
+          <AppRoutesWithBoundary />
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

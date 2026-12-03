@@ -47,9 +47,16 @@ export function AuthProvider({ children }) {
         if (!active) return;
         setUser(me);
         setStoredUser(me);
-      } catch {
+      } catch (err) {
         if (!active) return;
-        clearSession();
+        const status = err?.status ?? err?.response?.status;
+        if (status === 401) {
+          clearSession();
+        } else {
+          setSessionMessage(
+            err?.message || 'Unable to verify your session right now. Please try again.'
+          );
+        }
       } finally {
         if (active) setIsInitializing(false);
       }
