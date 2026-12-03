@@ -20,10 +20,12 @@ This file is always active for the CareerBridge AI workspace. All agents (Master
 
 ## 2. Agent Coordination Rules
 
+- **Always prefer parallel execution:** Whenever a task spans multiple independent files, modules, layers (Backend, Frontend, AI, QA/Security, Docs), or research angles, decompose it and dispatch multiple specialist subagents concurrently in a single turn via `invoke_subagent`. Do not serialize independent work.
+- **Up to 10 concurrent subagents & Ponytail token optimization:** Dispatch up to 10 independent `invoke_subagent` workers in parallel when needed (subject to live API quota), defaulting workers to `Model: "flash"` or `"flash_lite"` with concise `ponytail`-style prompts and minimal diffs.
 - **Every task must have an owner:** No orphan tasks or unowned shared files.
 - **Every task must have clear acceptance criteria:** Concrete, verifiable outcomes.
 - **Agents must know which files they own:** Follow [AGENT_OWNERSHIP.md](docs/orchestration/AGENT_OWNERSHIP.md) strictly.
-- **Agents must not overwrite another agent's work:** Stay within assigned write scope; use `Workspace: "branch"` when Git is initialized for concurrent writers.
+- **Agents must not overwrite another agent's work:** Stay within assigned write scope; use `Workspace: "branch"` (Git is initialized) or strictly disjoint paths under `Workspace: "inherit"` for concurrent writers.
 - **Shared files require explicit coordination:** Only one designated owner per task may edit shared contracts or manifests.
 - **Agents must report changed files:** List every created or modified file in the Completion Report.
 - **Agents must report tests executed:** Include exact commands and observed pass/fail counts.
