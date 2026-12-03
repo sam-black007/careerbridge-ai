@@ -21,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../utils/constants';
 import NotificationBell from './NotificationBell';
 import StatusBadge from './StatusBadge';
+import ThemeToggle from './ThemeToggle';
 
 const NAV_GROUPS_BY_ROLE = {
   [ROLES.STUDENT]: [
@@ -399,6 +400,7 @@ export default function AppLayout({ title }) {
                 Ctrl K
               </kbd>
             </button>
+            <ThemeToggle />
             <NotificationBell />
             <div className="hidden items-center gap-2 sm:flex">
               <StatusBadge

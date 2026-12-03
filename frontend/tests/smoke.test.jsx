@@ -129,6 +129,7 @@ describe('Core UI Components Smoke Render', () => {
     );
     expect(authHtml).toContain('CareerBridge AI');
     expect(authHtml).toContain('Deterministic Eligibility First');
+    expect(authHtml).toContain('role="switch"');
     expect(authHtml).toContain('Auth Form');
 
     const railHtml = renderToStaticMarkup(

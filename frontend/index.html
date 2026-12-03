@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CareerBridge AI — University Placement &amp; Talent Portal</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('cb_theme');
+          if (t !== 'light' && t !== 'dark') t = 'dark';
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.colorScheme = t;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,7 +21,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#0B0B10] text-[#D4D6E0] antialiased selection:bg-[#8275FF]/30 selection:text-[#F7F7FA]">
+  <body class="bg-cb-canvas text-cb-text antialiased selection:bg-cb-primary/25 selection:text-cb-heading">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

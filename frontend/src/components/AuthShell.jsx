@@ -1,5 +1,6 @@
 import { CheckCircle2, GraduationCap, Layers, ShieldCheck } from 'lucide-react';
 import HairlineBridgeFigure from './HairlineBridgeFigure';
+import ThemeToggle from './ThemeToggle';
 
 const PORTAL_PILLARS = [
   {
@@ -104,8 +105,11 @@ export default function AuthShell({ title, subtitle, children }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex flex-col justify-center px-4 py-10 focus:outline-none sm:px-8 lg:col-span-6 lg:px-12"
+          className="relative flex flex-col justify-center px-4 py-10 focus:outline-none sm:px-8 lg:col-span-6 lg:px-12"
         >
+          <div className="absolute right-4 top-4 sm:right-8 sm:top-6">
+            <ThemeToggle />
+          </div>
           <div className="mx-auto w-full max-w-md">
             <div className="mb-6 flex items-center gap-3 lg:hidden">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#8275FF] text-[#0B0B10]">
