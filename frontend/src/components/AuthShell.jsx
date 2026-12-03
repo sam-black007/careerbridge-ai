@@ -1,5 +1,5 @@
 import { CheckCircle2, GraduationCap, Layers, ShieldCheck } from 'lucide-react';
-import HairlineBridgeFigure from './HairlineBridgeFigure';
+import AuthProductPreview from './AuthProductPreview';
 import ThemeToggle from './ThemeToggle';
 
 const PORTAL_PILLARS = [
@@ -64,7 +64,7 @@ export default function AuthShell({ title, subtitle, children }) {
               </p>
             </div>
 
-            <HairlineBridgeFigure />
+            <AuthProductPreview />
 
             <ul className="space-y-4 border-t border-[#262636] pt-6">
               {PORTAL_PILLARS.map((item) => {
