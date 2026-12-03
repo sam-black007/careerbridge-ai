@@ -23,7 +23,13 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import PageHeader from '../components/PageHeader';
 import StatusBadge from '../components/StatusBadge';
 import { useToast } from '../components/Toast';
-import { ChartContainer, PipelineFunnel } from '../components/charts';
+import {
+  BarDistributionChart,
+  ChartContainer,
+  CircularProgressRing,
+  PipelineFunnel,
+  calcPercent,
+} from '../components/charts';
 
 function normalizeByStatus(byStatus) {
   const counts = {
@@ -141,6 +147,35 @@ export default function AdminDashboard() {
       Object.values(statusCounts).some((count) => Number(count) > 0),
     [statusCounts]
   );
+
+  const byBranch = useMemo(
+    () => (Array.isArray(analytics?.byBranch) ? analytics.byBranch : []),
+    [analytics]
+  );
+
+  const branchChartData = useMemo(
+    () =>
+      byBranch.slice(0, 6).map((b, idx) => {
+        const name = b.branch || b._id || `Branch ${idx + 1}`;
+        const placed = Number(b.placed ?? b.count) || 0;
+        const total = Number(b.total) || 0;
+        return {
+          key: name,
+          label: `${name} (${placed}/${total})`,
+          value: placed,
+          color: placed > 0 ? '#8275FF' : '#292938',
+        };
+      }),
+    [byBranch]
+  );
+
+  const placementRate = Number(analytics?.placementRate) || 0;
+  const totalStudents =
+    overview?.totalStudents ??
+    byBranch.reduce((sum, b) => sum + (Number(b?.total) || 0), 0);
+  const placedStudents =
+    overview?.placedCount ??
+    byBranch.reduce((sum, b) => sum + (Number(b?.placed ?? b?.count) || 0), 0);
 
   const allKpisZero =
     overview &&
@@ -269,6 +304,7 @@ export default function AdminDashboard() {
                 tone={item.tone}
                 to={item.to}
                 hint={item.hint}
+                className="animate-cb-scale-in"
               />
             ))}
           </div>
@@ -280,7 +316,7 @@ export default function AdminDashboard() {
         </section>
       )}
 
-      <section aria-label="Operational Queues and Shortcuts">
+      <section aria-label="Operational Queues and Shortcuts" className="animate-cb-fade-up">
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#C5C7D0]">
           Operational Queues &amp; Shortcuts
         </h2>
@@ -354,7 +390,7 @@ export default function AdminDashboard() {
 
       <section
         aria-label="Recent Moderation and Pipeline Snapshot"
-        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-cb-fade-up"
       >
         {/* Pending Moderation Queue */}
         <div className="flex flex-col rounded-xl border border-[#292938] bg-[#181821] p-5">
@@ -468,12 +504,107 @@ export default function AdminDashboard() {
         </ChartContainer>
       </section>
 
+      <section
+        aria-label="Placement Rate and Branch Distribution"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-12 animate-cb-fade-up"
+      >
+        <ChartContainer
+          title="Overall Placement Rate"
+          subtitle="Placed vs total active student profiles"
+          unavailable={Boolean(analyticsError)}
+          unavailableMessage={
+            analyticsError?.message || 'Unable to load placement rate analytics.'
+          }
+          empty={!analyticsError && totalStudents === 0 && placementRate === 0}
+          emptyMessage="No student placement records available yet."
+          tableData={{
+            columns: [
+              { key: 'metric', label: 'Metric' },
+              { key: 'value', label: 'Value', align: 'right' },
+            ],
+            rows: [
+              { id: 'placed', metric: 'Placed Students', value: placedStudents },
+              { id: 'total', metric: 'Total Students', value: totalStudents },
+              { id: 'rate', metric: 'Placement Rate', value: formatScore(placementRate) },
+            ],
+          }}
+          className="lg:col-span-4"
+        >
+          <div className="flex min-h-[180px] flex-col items-center justify-center gap-4 rounded-lg border border-[#292938] bg-[#0B0B10] p-4">
+            <CircularProgressRing
+              value={placementRate}
+              max={100}
+              size={128}
+              strokeWidth={11}
+              label="Placement Rate"
+              sublabel={`${placedStudents}/${totalStudents}`}
+              accentColor="#8275FF"
+            />
+            <div className="flex items-center gap-4 text-xs text-[#C5C7D0]">
+              <span>
+                Placed:{' '}
+                <strong className="font-mono tabular-nums text-[#F4F4F8]">
+                  {placedStudents}
+                </strong>
+              </span>
+              <span className="text-[#3A3A4E]">·</span>
+              <span>
+                Total:{' '}
+                <strong className="font-mono tabular-nums text-[#F4F4F8]">
+                  {totalStudents}
+                </strong>
+              </span>
+            </div>
+          </div>
+        </ChartContainer>
+
+        <ChartContainer
+          title="Placement by Branch"
+          subtitle="Placed students across academic departments"
+          unavailable={Boolean(analyticsError)}
+          unavailableMessage={
+            analyticsError?.message || 'Unable to load branch placement breakdown.'
+          }
+          empty={!analyticsError && branchChartData.length === 0}
+          emptyMessage="No branch placement data recorded yet."
+          tableData={{
+            columns: [
+              { key: 'branch', label: 'Branch' },
+              { key: 'placed', label: 'Placed', align: 'right' },
+              { key: 'total', label: 'Total', align: 'right' },
+              { key: 'rate', label: 'Rate', align: 'right' },
+            ],
+            rows: byBranch.slice(0, 6).map((b) => {
+              const placed = Number(b.placed ?? b.count) || 0;
+              const total = Number(b.total) || 0;
+              return {
+                id: b.branch || b._id || 'unknown',
+                branch: b.branch || b._id || 'Unknown',
+                placed,
+                total,
+                rate: `${calcPercent(placed, total, 1)}%`,
+              };
+            }),
+          }}
+          className="lg:col-span-8"
+        >
+          <BarDistributionChart
+            orientation="horizontal"
+            data={branchChartData}
+            showPercentage={false}
+            ariaLabel="Placed students by branch"
+            emptyMessage="No branch placement data recorded yet."
+          />
+        </ChartContainer>
+      </section>
+
       {/* Honest unavailable state for unbacked metrics */}
       <ChartContainer
         title="Placed Salary Distribution & Period-over-Period Deltas"
         subtitle="Compensation bands and historical % change metrics"
         unavailable
         unavailableMessage="Placed-salary distribution and period-over-period % change deltas are not provided by /api/v1/admin/overview or /api/v1/admin/analytics/placements."
+        className="animate-cb-fade-up"
       />
 
       <ConfirmationDialog

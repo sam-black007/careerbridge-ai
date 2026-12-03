@@ -276,6 +276,7 @@ export default function RecruiterDashboard() {
           icon={<Briefcase className="h-4 w-4" />}
           to="/recruiter/jobs?status=open"
           tone="primary"
+          className="animate-cb-scale-in"
         />
         <KpiCard
           label="Total Applicants"
@@ -283,6 +284,7 @@ export default function RecruiterDashboard() {
           hint="Across all owned roles"
           icon={<Users className="h-4 w-4" />}
           to="/recruiter/applicants"
+          className="animate-cb-scale-in"
         />
         <KpiCard
           label="Shortlisted"
@@ -291,6 +293,7 @@ export default function RecruiterDashboard() {
           icon={<UserCheck className="h-4 w-4" />}
           to="/recruiter/applicants?status=shortlisted"
           tone="success"
+          className="animate-cb-scale-in"
         />
         <KpiCard
           label="Interview"
@@ -299,6 +302,7 @@ export default function RecruiterDashboard() {
           icon={<CalendarClock className="h-4 w-4" />}
           to="/recruiter/applicants?status=interview"
           tone="warning"
+          className="animate-cb-scale-in"
         />
         <KpiCard
           label="Offers Issued"
@@ -307,10 +311,14 @@ export default function RecruiterDashboard() {
           icon={<Award className="h-4 w-4" />}
           to="/recruiter/applicants?status=offered"
           tone="success"
+          className="animate-cb-scale-in"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <section
+        aria-label="Hiring Pipeline and Job Application Analytics"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-cb-fade-up"
+      >
         <ChartContainer
           title="Hiring Pipeline Funnel"
           subtitle="Conversion across Applied → Shortlisted → Interview → Offered"
@@ -353,9 +361,9 @@ export default function RecruiterDashboard() {
             ariaLabel="Applications per active job distribution"
           />
         </ChartContainer>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 animate-cb-fade-up">
         <section className="rounded-lg border border-[#292938] bg-[#181821] p-5">
           <div className="mb-4 flex items-center justify-between border-b border-[#292938] pb-3">
             <div className="flex items-center gap-2">
