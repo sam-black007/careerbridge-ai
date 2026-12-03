@@ -27,7 +27,7 @@
 | **Company 2** | ideaForge Technology (`Anirudh Deshmukh`) | `talent@ideaforge.demo` | UAV & Aerospace Robotics |
 | **Placement Admin** | Dr. Meera Iyer (Placement Head) | `admin.demo@careerbridge.test` | Platform Oversight, Moderation & Analytics |
 
-*(Seeded with **32 companies** and **48 open roles** across Robotics, UAV, Robotics Simulation, Mechanical CAD/CAE, AI/ML, Semiconductors, FinTech, Cloud/DevOps, Cybersecurity, and Product Design — combining curated industry profiles in `seedDemoData.js` and live public job-board imports via `syncRealJobs.js`.)*
+*(Seeded with **37 companies** and **57 open roles** spanning **all academic domains** — Engineering (`CSE`, `AI/ML`, `ECE`, `EEE`, `MECH`, `AERO`, `CIVIL`), Robotics/UAV/CAD, Biotech & Life Sciences, Design & UX, Commerce & Finance, Management/MBA, Arts & Media, and Law & Policy — combining curated profiles in `seedDemoData.js` and live public job imports via `syncRealJobs.js`.)*
 
 ---
 

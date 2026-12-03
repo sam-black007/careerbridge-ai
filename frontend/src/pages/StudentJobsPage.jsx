@@ -29,7 +29,7 @@ import { useToast } from '../components/Toast';
 import { ChartContainer, RadarSkillChart } from '../components/charts';
 
 const BRANCH_OPTIONS = [
-  { value: '', label: 'All Branches' },
+  { value: '', label: 'All Domains & Branches' },
   { value: 'CSE', label: 'CSE' },
   { value: 'IT', label: 'IT' },
   { value: 'AI/ML', label: 'AI/ML' },
@@ -38,6 +38,12 @@ const BRANCH_OPTIONS = [
   { value: 'MECH', label: 'MECH' },
   { value: 'AERO', label: 'AERO' },
   { value: 'CIVIL', label: 'CIVIL' },
+  { value: 'BIOTECH', label: 'Biotech & Life Sciences' },
+  { value: 'DESIGN', label: 'Design & UX' },
+  { value: 'COMMERCE', label: 'Commerce & Finance' },
+  { value: 'MANAGEMENT', label: 'Management / MBA' },
+  { value: 'ARTS', label: 'Arts, Media & Humanities' },
+  { value: 'LAW', label: 'Law & Policy' },
 ];
 
 const JOB_TYPE_OPTIONS = [
