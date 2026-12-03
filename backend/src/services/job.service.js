@@ -135,19 +135,7 @@ export async function listJobs(user, query = {}) {
     filter.jobType = query.jobType;
   }
 
-  if (query.branch) {
-    const branchText = String(query.branch).trim();
-    const branchVariants = Array.from(
-      new Set([branchText, branchText.toUpperCase(), branchText.toLowerCase()])
-    );
-    filter.$and = filter.$and || [];
-    filter.$and.push({
-      $or: [
-        { 'eligibility.allowedBranches': { $eq: [] } },
-        { 'eligibility.allowedBranches': { $in: branchVariants } },
-      ],
-    });
-  }
+  const branchText = query.branch ? String(query.branch).trim().toLowerCase() : '';
 
   if (query.search) {
     const regex = new RegExp(String(query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -159,16 +147,28 @@ export async function listJobs(user, query = {}) {
 
   const eligibleOnly = query.eligibleOnly === true || query.eligibleOnly === 'true';
 
-  if (user.role === ROLES.STUDENT && eligibleOnly) {
-    const studentProfile = await StudentProfile.findOne({ userId: user.id, isDeleted: false });
-    if (!studentProfile) {
-      return { items: [], pagination: buildPaginationMeta(page, limit, 0) };
+  if ((user.role === ROLES.STUDENT && eligibleOnly) || branchText) {
+    let allJobs = await Job.find(filter).sort({ createdAt: -1 }).lean();
+
+    if (branchText) {
+      allJobs = allJobs.filter((job) => {
+        const branches = (job.eligibility?.allowedBranches || []).map((b) =>
+          String(b).trim().toLowerCase()
+        );
+        return branches.length === 0 || branches.includes(branchText);
+      });
     }
 
-    const allJobs = await Job.find(filter).sort({ createdAt: -1 }).lean();
-    const eligibleJobs = allJobs.filter((job) => evaluateEligibility(studentProfile, job).isEligible);
-    const total = eligibleJobs.length;
-    const items = eligibleJobs.slice(skip, skip + limit);
+    if (user.role === ROLES.STUDENT && eligibleOnly) {
+      const studentProfile = await StudentProfile.findOne({ userId: user.id, isDeleted: false });
+      if (!studentProfile) {
+        return { items: [], pagination: buildPaginationMeta(page, limit, 0) };
+      }
+      allJobs = allJobs.filter((job) => evaluateEligibility(studentProfile, job).isEligible);
+    }
+
+    const total = allJobs.length;
+    const items = allJobs.slice(skip, skip + limit);
 
     return {
       items,
