@@ -32,9 +32,11 @@ const BRANCH_OPTIONS = [
   { value: '', label: 'All Branches' },
   { value: 'CSE', label: 'CSE' },
   { value: 'IT', label: 'IT' },
+  { value: 'AI/ML', label: 'AI/ML' },
   { value: 'ECE', label: 'ECE' },
   { value: 'EEE', label: 'EEE' },
   { value: 'MECH', label: 'MECH' },
+  { value: 'AERO', label: 'AERO' },
   { value: 'CIVIL', label: 'CIVIL' },
 ];
 

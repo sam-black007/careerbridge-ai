@@ -137,12 +137,14 @@ export async function listJobs(user, query = {}) {
 
   if (query.branch) {
     const branchText = String(query.branch).trim();
-    const branchRegex = new RegExp(`^${branchText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+    const branchVariants = Array.from(
+      new Set([branchText, branchText.toUpperCase(), branchText.toLowerCase()])
+    );
     filter.$and = filter.$and || [];
     filter.$and.push({
       $or: [
-        { 'eligibility.allowedBranches.0': { $exists: false } },
-        { 'eligibility.allowedBranches': branchRegex },
+        { 'eligibility.allowedBranches': { $eq: [] } },
+        { 'eligibility.allowedBranches': { $in: branchVariants } },
       ],
     });
   }
