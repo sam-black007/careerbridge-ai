@@ -17,6 +17,18 @@
 | **Backend API (Render)** | https://careerbridge-backend-0mun.onrender.com | Live Express API (`backend/`) connected to MongoDB Atlas & Gemini |
 | **GitHub Repository** | https://github.com/sam-black007/careerbridge-ai | `main` branch |
 
+### Prototype Demo Accounts (Password: `DemoPass123!`)
+
+| Role | Name / Company | Email | Focus |
+| --- | --- | --- | --- |
+| **Student 1** | Ananya Sharma (`B.Tech CSE`, 8.6 CGPA) | `student.demo@careerbridge.test` | Full-Stack, AI/ML, Cloud |
+| **Student 2** | Arjun Patel (`B.Tech MECH`, 8.2 CGPA) | `student2.demo@careerbridge.test` | Robotics, UAV, CAD/CAE (`SolidWorks`, `Fusion 360`, `ROS2`) |
+| **Company 1** | Autodesk (`Meenakshi Sundaram`) | `university@autodesk.demo` | CAD Software & Design Engineering |
+| **Company 2** | ideaForge Technology (`Anirudh Deshmukh`) | `talent@ideaforge.demo` | UAV & Aerospace Robotics |
+| **Placement Admin** | Dr. Meera Iyer (Placement Head) | `admin.demo@careerbridge.test` | Platform Oversight, Moderation & Analytics |
+
+*(Seeded with **13 multi-domain companies** and **26 open roles** across Robotics, UAV, Robotics Simulation, Mechanical CAD/CAE, AI/ML, Semiconductors, FinTech, Cloud/DevOps, Cybersecurity, and Product Design.)*
+
 ---
 
 ## Visual Walkthrough (Carbon Noir UI)

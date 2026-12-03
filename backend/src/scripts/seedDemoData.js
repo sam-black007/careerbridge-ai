@@ -472,41 +472,79 @@ async function run() {
     { upsert: true, new: true }
   );
 
-  // Ensure a demo student exists
-  const demoStudent = await User.findOneAndUpdate(
-    { email: 'student.demo@careerbridge.test' },
+  // Ensure 2 complete demo student profiles exist (CSE Full-Stack/AI & MECH Robotics/CAD)
+  const demoStudentsSpec = [
     {
-      $setOnInsert: {
-        email: 'student.demo@careerbridge.test',
-        passwordHash,
-        fullName: 'Ananya Sharma',
-        role: ROLES.STUDENT,
-        isActive: true,
-        status: 'active',
-        isDeleted: false,
-      },
-    },
-    { upsert: true, new: true }
-  );
-
-  await StudentProfile.findOneAndUpdate(
-    { userId: demoStudent._id },
-    {
-      $setOnInsert: {
-        userId: demoStudent._id,
+      email: 'student.demo@careerbridge.test',
+      fullName: 'Ananya Sharma',
+      profile: {
         rollNumber: 'CB2027-001',
         degree: 'B.Tech',
         branch: 'CSE',
         graduationYear: 2027,
         cgpa: 8.6,
         activeBacklogs: 0,
-        skills: ['javascript', 'react', 'node.js', 'mongodb', 'python', 'css'],
+        skills: ['javascript', 'react', 'node.js', 'mongodb', 'python', 'css', 'pytorch'],
+        preferredLocations: ['Bengaluru', 'Pune', 'Remote'],
         workAuthorization: 'citizen',
+        phone: '+91-9876501001',
+        linkedinUrl: 'https://linkedin.com/in/ananya-sharma-demo',
+        githubUrl: 'https://github.com/ananya-sharma-demo',
+        portfolioUrl: 'https://ananya-dev.example.com',
+        placementStatus: 'seeking',
+        profileCompleteness: 100,
         isDeleted: false,
       },
     },
-    { upsert: true, new: true }
-  );
+    {
+      email: 'student2.demo@careerbridge.test',
+      fullName: 'Arjun Patel',
+      profile: {
+        rollNumber: 'CB2027-042',
+        degree: 'B.Tech',
+        branch: 'MECH',
+        graduationYear: 2027,
+        cgpa: 8.2,
+        activeBacklogs: 0,
+        skills: ['c++', 'python', 'solidworks', 'fusion 360', 'ansys', 'ros2', 'cad', 'embedded'],
+        preferredLocations: ['Pune', 'Gurugram', 'Noida', 'Bengaluru'],
+        workAuthorization: 'citizen',
+        phone: '+91-9876501002',
+        linkedinUrl: 'https://linkedin.com/in/arjun-patel-robotics',
+        githubUrl: 'https://github.com/arjun-patel-robotics',
+        portfolioUrl: 'https://arjun-cad-robotics.example.com',
+        placementStatus: 'seeking',
+        profileCompleteness: 100,
+        isDeleted: false,
+      },
+    },
+  ];
+
+  const demoStudents = [];
+  for (const spec of demoStudentsSpec) {
+    const userDoc = await User.findOneAndUpdate(
+      { email: spec.email },
+      {
+        $setOnInsert: {
+          email: spec.email,
+          passwordHash,
+          fullName: spec.fullName,
+          role: ROLES.STUDENT,
+          isActive: true,
+          status: 'active',
+          isDeleted: false,
+        },
+      },
+      { upsert: true, new: true }
+    );
+    await StudentProfile.findOneAndUpdate(
+      { userId: userDoc._id },
+      { $set: { userId: userDoc._id, ...spec.profile } },
+      { upsert: true, new: true }
+    );
+    demoStudents.push(userDoc);
+  }
+  const demoStudent = demoStudents[0];
 
   let createdJobs = 0;
   const seededJobs = [];
