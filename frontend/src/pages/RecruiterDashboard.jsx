@@ -13,7 +13,7 @@ import { jobApi } from '../api/job';
 import { applicationApi } from '../api/application';
 import { recruiterApi } from '../api/recruiter';
 import { JOB_STATUSES } from '../utils/constants';
-import { formatDate, formatScore } from '../utils/formatters';
+import { buildCumulativeFunnelStages, formatDate, formatScore } from '../utils/formatters';
 import PageHeader from '../components/PageHeader';
 import TelemetryRail from '../components/TelemetryRail';
 import ErrorBanner from '../components/ErrorBanner';
@@ -208,22 +208,21 @@ export default function RecruiterDashboard() {
     loadData();
   }, [loadData]);
 
-  const funnelStages = useMemo(() => {
-    const offeredCount = kpis.offered;
-    const interviewReached = kpis.interview + offeredCount;
-    const shortlistedReached = kpis.shortlisted + interviewReached;
-    const totalEntered = Math.max(
-      kpis.totalApplicants,
-      kpis.applied + shortlistedReached
-    );
-
-    return [
-      { key: 'applied', label: 'Applied', count: totalEntered },
-      { key: 'shortlisted', label: 'Shortlisted', count: shortlistedReached },
-      { key: 'interview', label: 'Interview', count: interviewReached },
-      { key: 'offered', label: 'Offered', count: offeredCount },
-    ];
-  }, [kpis.totalApplicants, kpis.applied, kpis.shortlisted, kpis.interview, kpis.offered]);
+  const funnelStages = useMemo(
+    () =>
+      buildCumulativeFunnelStages({
+        applied: kpis.applied,
+        shortlisted: kpis.shortlisted,
+        interview: kpis.interview,
+        offered: kpis.offered,
+        rejected: Math.max(
+          0,
+          kpis.totalApplicants -
+            (kpis.applied + kpis.shortlisted + kpis.interview + kpis.offered)
+        ),
+      }),
+    [kpis.totalApplicants, kpis.applied, kpis.shortlisted, kpis.interview, kpis.offered]
+  );
 
   const hasFunnelActivity = useMemo(
     () => funnelStages.some((s) => s.count > 0),

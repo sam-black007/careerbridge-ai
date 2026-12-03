@@ -17,7 +17,12 @@ import {
   AI_DEGRADED_CODES,
   APPLICATION_TRANSITIONS,
 } from '../utils/constants';
-import { formatDate, formatScore } from '../utils/formatters';
+import {
+  extractEntityId,
+  formatDate,
+  formatScore,
+  getApplicationJobTitle,
+} from '../utils/formatters';
 import PageHeader from '../components/PageHeader';
 import FilterToolbar from '../components/FilterToolbar';
 import DataTable from '../components/DataTable';
@@ -135,9 +140,9 @@ export default function RecruiterApplicantsPage() {
     setAiDegraded(false);
     setTransitionNote('');
 
-    const appId = app._id || app.id;
-    const studentId = app.student?._id || app.student?.id || app.studentId;
-    const jobId = app.job?._id || app.job?.id || app.jobId;
+    const appId = extractEntityId(app);
+    const studentId = extractEntityId(app.studentId) || extractEntityId(app.student);
+    const jobId = extractEntityId(app.jobId) || extractEntityId(app.job);
 
     try {
       const [studentRes, progressRes] = await Promise.allSettled([
@@ -201,11 +206,10 @@ export default function RecruiterApplicantsPage() {
   async function refreshAiMatch() {
     if (!selectedApp) return;
     const studentId =
-      selectedApp.student?._id ||
-      selectedApp.student?.id ||
-      selectedApp.studentId;
+      extractEntityId(selectedApp.studentId) ||
+      extractEntityId(selectedApp.student);
     const jobId =
-      selectedApp.job?._id || selectedApp.job?.id || selectedApp.jobId;
+      extractEntityId(selectedApp.jobId) || extractEntityId(selectedApp.job);
     if (!jobId || !studentId) return;
 
     setMatchLoading(true);
@@ -230,7 +234,12 @@ export default function RecruiterApplicantsPage() {
     }
   }
 
-  async function executeTransition(applicationId, nextStatus, noteText = '') {
+  async function executeTransition(
+    applicationId,
+    nextStatus,
+    noteText = '',
+    { throwOnError = false } = {}
+  ) {
     setError(null);
     setUpdatingId(applicationId);
     try {
@@ -262,6 +271,7 @@ export default function RecruiterApplicantsPage() {
       }
       setError(err);
       toast.error('Transition failed', err.message || 'Could not update status.');
+      if (throwOnError) throw err;
     } finally {
       setUpdatingId(null);
     }
@@ -283,7 +293,7 @@ export default function RecruiterApplicantsPage() {
     setRejecting(true);
     setRejectError(null);
     try {
-      await executeTransition(id, 'rejected', rejectNote);
+      await executeTransition(id, 'rejected', rejectNote, { throwOnError: true });
       setRejectTarget(null);
       setRejectNote('');
     } catch (err) {
@@ -302,12 +312,13 @@ export default function RecruiterApplicantsPage() {
 
       if (query) {
         const name = (
+          app.studentId?.fullName ||
           app.student?.fullName ||
           app.studentName ||
           ''
         ).toLowerCase();
-        const branch = (app.student?.branch || '').toLowerCase();
-        const degree = (app.student?.degree || '').toLowerCase();
+        const branch = (app.studentId?.branch || app.student?.branch || '').toLowerCase();
+        const degree = (app.studentId?.degree || app.student?.degree || '').toLowerCase();
         if (
           !name.includes(query) &&
           !branch.includes(query) &&
@@ -334,13 +345,13 @@ export default function RecruiterApplicantsPage() {
           onClick={() => openCandidateDrawer(row)}
           className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF] rounded"
         >
-          <p className="font-medium text-[#F4F4F8] hover:text-[#8275FF] transition-colors">
-            {row.student?.fullName || row.studentName || 'Candidate'}
-          </p>
-          <p className="mt-0.5 text-xs text-cb-muted">
-            {row.student?.degree || 'Degree N/A'} ·{' '}
-            {row.student?.branch || 'Branch N/A'}
-          </p>
+          <span className="block font-medium text-[#F4F4F8] hover:text-[#8275FF] transition-colors">
+            {row.studentId?.fullName || row.student?.fullName || row.studentName || 'Candidate'}
+          </span>
+          <span className="mt-0.5 block text-xs text-cb-muted">
+            {row.studentId?.degree || row.student?.degree || 'Degree N/A'} ·{' '}
+            {row.studentId?.branch || row.student?.branch || 'Branch N/A'}
+          </span>
         </button>
       ),
     },
@@ -349,7 +360,7 @@ export default function RecruiterApplicantsPage() {
       header: 'Applied Role',
       render: (row) => (
         <span className="text-sm text-[#C5C7D0]">
-          {row.job?.title || row.jobTitle || 'Role'}
+          {getApplicationJobTitle(row)}
         </span>
       ),
     },
@@ -431,7 +442,10 @@ export default function RecruiterApplicantsPage() {
           (s) => s !== 'withdrawn'
         );
         const candidateName =
-          row.student?.fullName || row.studentName || 'candidate';
+          row.studentId?.fullName ||
+          row.student?.fullName ||
+          row.studentName ||
+          'candidate';
 
         return (
           <div className="flex flex-wrap items-center gap-2">
@@ -603,11 +617,12 @@ export default function RecruiterApplicantsPage() {
         open={Boolean(selectedApp)}
         onClose={() => setSelectedApp(null)}
         title={
+          selectedApp?.studentId?.fullName ||
           selectedApp?.student?.fullName ||
           selectedApp?.studentName ||
           'Candidate Details'
         }
-        subtitle={selectedApp?.job?.title || selectedApp?.jobTitle || undefined}
+        subtitle={selectedApp ? getApplicationJobTitle(selectedApp) : undefined}
       >
         {selectedApp && (
           <div className="space-y-6">
@@ -928,6 +943,7 @@ export default function RecruiterApplicantsPage() {
         open={Boolean(rejectTarget)}
         title="Reject Candidate Application"
         description={`Are you sure you want to reject ${
+          rejectTarget?.studentId?.fullName ||
           rejectTarget?.student?.fullName ||
           rejectTarget?.studentName ||
           'this candidate'

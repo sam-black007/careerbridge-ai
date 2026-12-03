@@ -95,6 +95,12 @@ function validateJobForm(form) {
       errors.packageLpa = 'Package (LPA) must be 0 or greater.';
     }
   }
+  if (form.openingsCount !== '') {
+    const openings = Number(form.openingsCount);
+    if (!Number.isInteger(openings) || openings < 1) {
+      errors.openingsCount = 'Openings must be a whole number of at least 1.';
+    }
+  }
   return errors;
 }
 
@@ -293,8 +299,7 @@ export default function RecruiterJobsPage() {
         workMode: form.workMode,
         jobType: form.jobType,
         packageLpa: form.packageLpa !== '' ? Number(form.packageLpa) : undefined,
-        openingsCount:
-          form.openingsCount !== '' ? Math.max(1, Number(form.openingsCount)) : 1,
+        openingsCount: Number(form.openingsCount) || 1,
         deadline: form.deadline,
         eligibility: {
           minCgpa: Number(form.minCgpa),
@@ -689,6 +694,24 @@ export default function RecruiterJobsPage() {
                     onChange={(e) => updateFormField('packageLpa', e.target.value)}
                     placeholder="12.5"
                     className={`${getFormInputClassName(Boolean(fieldErrors.packageLpa))} font-mono tabular-nums`}
+                  />
+                )}
+              </FormField>
+
+              <FormField
+                id="job-openings"
+                label="Openings"
+                error={fieldErrors.openingsCount}
+              >
+                {(a11yProps) => (
+                  <input
+                    {...a11yProps}
+                    type="number"
+                    min={1}
+                    value={form.openingsCount}
+                    onChange={(e) => updateFormField('openingsCount', e.target.value)}
+                    placeholder="1"
+                    className={`${getFormInputClassName(Boolean(fieldErrors.openingsCount))} font-mono tabular-nums`}
                   />
                 )}
               </FormField>

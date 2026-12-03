@@ -20,6 +20,10 @@ import EmptyState from '../components/EmptyState';
 import ConfirmationDialog from '../components/ConfirmationDialog';
 import { useToast } from '../components/Toast';
 
+function getResumeDisplayName(resume, fallback = 'Resume.pdf') {
+  return resume?.originalName || resume?.fileName || resume?.filename || fallback;
+}
+
 export default function StudentResumePage() {
   const toast = useToast();
   const [loading, setLoading] = useState(true);
@@ -184,7 +188,7 @@ export default function StudentResumePage() {
       await studentApi.deleteResume(id);
       toast.info(
         'Resume deleted',
-        `${deleteTarget.originalName || deleteTarget.filename || 'Resume.pdf'} removed.`
+        `${getResumeDisplayName(deleteTarget)} removed.`
       );
       setDeleteTarget(null);
       await loadData(resumesPagination.page, analysesPagination.page);
@@ -295,7 +299,7 @@ export default function StudentResumePage() {
               <ul className="divide-y divide-[#292938]">
                 {resumes.map((r) => {
                   const id = r._id || r.id;
-                  const filename = r.originalName || r.filename || 'Resume.pdf';
+                  const displayName = getResumeDisplayName(r);
                   const parseStatus = r.parseStatus || 'extracted';
 
                   return (
@@ -306,7 +310,7 @@ export default function StudentResumePage() {
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="truncate text-sm font-medium text-[#F4F4F8]">
-                            {filename}
+                            {displayName}
                           </p>
                           {r.isPrimary && (
                             <span className="rounded-full border border-[#8275FF]/40 bg-[#8275FF]/15 px-2 py-0.5 text-[11px] font-medium text-[#C5C7D0]">
@@ -336,7 +340,7 @@ export default function StudentResumePage() {
                             setDeleteError(null);
                             setDeleteTarget(r);
                           }}
-                          aria-label={`Delete ${filename}`}
+                          aria-label={`Delete ${displayName}`}
                           className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#292938] bg-[#0B0B10] text-[#9FA3B8] transition-colors hover:border-rose-800/70 hover:bg-rose-950/60 hover:text-rose-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8275FF]"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -685,9 +689,10 @@ export default function StudentResumePage() {
       <ConfirmationDialog
         open={Boolean(deleteTarget)}
         title="Delete Resume?"
-        description={`Are you sure you want to delete ${
-          deleteTarget?.originalName || deleteTarget?.filename || 'this resume'
-        }? Past applications that referenced this resume will retain their snapshot, but you cannot undo this deletion.`}
+        description={`Are you sure you want to delete ${getResumeDisplayName(
+          deleteTarget,
+          'this resume'
+        )}? Past applications that referenced this resume will retain their snapshot, but you cannot undo this deletion.`}
         confirmLabel="Delete Resume"
         cancelLabel="Cancel"
         variant="danger"

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { adminApi } from '../api/admin';
-import { formatScore } from '../utils/formatters';
+import { buildCumulativeFunnelStages, formatScore } from '../utils/formatters';
 import ErrorBanner from '../components/ErrorBanner';
 import FilterToolbar from '../components/FilterToolbar';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -120,12 +120,7 @@ export default function AdminAnalyticsPage() {
   );
 
   const funnelStages = useMemo(
-    () => [
-      { key: 'applied', label: 'Applied', count: statusCounts.applied },
-      { key: 'shortlisted', label: 'Shortlisted', count: statusCounts.shortlisted },
-      { key: 'interview', label: 'Interview', count: statusCounts.interview },
-      { key: 'offered', label: 'Offered', count: statusCounts.offered },
-    ],
+    () => buildCumulativeFunnelStages(statusCounts),
     [statusCounts]
   );
 

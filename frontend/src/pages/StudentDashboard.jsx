@@ -14,7 +14,14 @@ import { applicationApi } from '../api/application';
 import { aiApi } from '../api/ai';
 import { jobApi } from '../api/job';
 import { AI_DEGRADED_CODES, APPLICATION_STATUSES } from '../utils/constants';
-import { formatDate, formatScore, formatValue } from '../utils/formatters';
+import {
+  formatDate,
+  formatScore,
+  formatValue,
+  getApplicationCompany,
+  getApplicationJobTitle,
+  getApplicationScore,
+} from '../utils/formatters';
 import PageHeader from '../components/PageHeader';
 import ErrorBanner from '../components/ErrorBanner';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -96,8 +103,28 @@ export default function StudentDashboard() {
           limit: 5,
           eligibleOnly: true,
         });
-        setMatches(recRes.data || []);
-        setEligibleTotal(recRes.pagination?.total ?? 0);
+        const recList = recRes.data || [];
+        const recTotal = recRes.pagination?.total ?? recList.length;
+
+        if (recTotal > 0 && recList.length > 0) {
+          setMatches(recList);
+          setEligibleTotal(recTotal);
+        } else {
+          try {
+            const fallbackJobs = await jobApi.listJobs({
+              page: 1,
+              limit: 5,
+              status: 'open',
+              eligibleOnly: true,
+            });
+            const fallbackList = fallbackJobs.data || [];
+            setMatches(recList.length > 0 ? recList : fallbackList);
+            setEligibleTotal(fallbackJobs.pagination?.total ?? fallbackList.length);
+          } catch {
+            setMatches(recList);
+            setEligibleTotal(recTotal);
+          }
+        }
       } catch (aiErr) {
         if (
           AI_DEGRADED_CODES.has(aiErr.code) ||
@@ -393,10 +420,13 @@ export default function StudentDashboard() {
             <div className="space-y-4">
               {/* Spotlight Match (#1) */}
               {(() => {
-                const job = spotlight.job || spotlight;
+                const job =
+                  spotlight.job ||
+                  (spotlight.jobId && typeof spotlight.jobId === 'object' ? spotlight.jobId : null) ||
+                  spotlight;
                 const jobId = job._id || job.id;
                 const isEligible = spotlight.eligibility?.isEligible ?? spotlight.isEligible ?? true;
-                const score = spotlight.ranking?.overallScore ?? spotlight.matchScore;
+                const score = getApplicationScore(spotlight);
                 const matchedSkills =
                   spotlight.ranking?.matchedSkills || job.eligibility?.requiredSkills || [];
 
@@ -408,10 +438,10 @@ export default function StudentDashboard() {
                           Top Recommended Match
                         </span>
                         <h3 className="mt-1 font-display text-lg font-semibold text-[#F7F7FA]">
-                          {job.title}
+                          {job.title || getApplicationJobTitle(spotlight)}
                         </h3>
                         <p className="mt-0.5 text-sm text-[#D4D6E0]">
-                          {formatValue(job.companyName, 'Campus Partner')} ·{' '}
+                          {formatValue(job.companyName, getApplicationCompany(spotlight))} ·{' '}
                           {formatValue(job.location)} · {formatValue(job.workMode, 'onsite')}
                           {job.packageLpa ? ` · ${job.packageLpa} LPA` : ''}
                         </p>
@@ -493,10 +523,13 @@ export default function StudentDashboard() {
                 <div className="overflow-hidden rounded-xl border border-[#262636] bg-[#14141D]">
                   <ul className="divide-y divide-[#262636]">
                     {secondaryMatches.map((item) => {
-                      const job = item.job || item;
+                      const job =
+                        item.job ||
+                        (item.jobId && typeof item.jobId === 'object' ? item.jobId : null) ||
+                        item;
                       const jobId = job._id || job.id;
                       const isEligible = item.eligibility?.isEligible ?? item.isEligible ?? true;
-                      const score = item.ranking?.overallScore ?? item.matchScore;
+                      const score = getApplicationScore(item);
 
                       return (
                         <li
@@ -508,10 +541,10 @@ export default function StudentDashboard() {
                               to={`/student/jobs?jobId=${jobId}`}
                               className="truncate text-sm font-medium text-[#F7F7FA] hover:text-[#A89FFF]"
                             >
-                              {job.title}
+                              {job.title || getApplicationJobTitle(item)}
                             </Link>
                             <p className="mt-0.5 truncate text-xs text-[#9FA3B8]">
-                              {formatValue(job.companyName, 'Campus Partner')} ·{' '}
+                              {formatValue(job.companyName, getApplicationCompany(item))} ·{' '}
                               {formatValue(job.location)} · Deadline {formatDate(job.deadline)}
                             </p>
                           </div>
@@ -569,23 +602,32 @@ export default function StudentDashboard() {
               />
             ) : (
               <ul className="divide-y divide-[#262636]">
-                {applications.slice(0, 5).map((app) => (
-                  <li
-                    key={app._id || app.id}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#F7F7FA]">
-                        {app.job?.title || app.jobTitle || 'Role'}
-                      </p>
-                      <p className="text-xs text-[#9FA3B8]">
-                        {app.job?.companyName || app.companyName || 'Campus Partner'} ·{' '}
-                        {formatDate(app.createdAt)}
-                      </p>
-                    </div>
-                    <StatusBadge status={app.status} />
-                  </li>
-                ))}
+                {applications.slice(0, 5).map((app) => {
+                  const appScore =
+                    getApplicationScore(app) ??
+                    app.matchScoreSnapshot ??
+                    app.rankingSnapshot?.overallScore;
+
+                  return (
+                    <li
+                      key={app._id || app.id}
+                      className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[#F7F7FA]">
+                          {getApplicationJobTitle(app)}
+                        </p>
+                        <p className="text-xs text-[#9FA3B8]">
+                          {getApplicationCompany(app)} · {formatDate(app.createdAt)}
+                          {appScore !== null && appScore !== undefined
+                            ? ` · ${formatScore(appScore)}`
+                            : ''}
+                        </p>
+                      </div>
+                      <StatusBadge status={app.status} />
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -639,43 +681,59 @@ export default function StudentDashboard() {
 
       {/* Graphical Data Representation: Match Score Distribution & Application Funnel */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <ChartContainer
-          title="Top Match Scores"
-          subtitle="AI-ranked fit across your top eligible opportunities"
-          empty={matches.length === 0}
-          emptyMessage="Run AI matching on open roles to visualize your match score distribution."
-          tableData={{
-            columns: [
-              { key: 'role', label: 'Role' },
-              { key: 'score', label: 'Match Score', align: 'right' },
-            ],
-            rows: matches.slice(0, 5).map((item, idx) => {
-              const job = item.job || item;
-              const score = Math.round(Number(item.ranking?.overallScore ?? item.overallScore ?? 0));
+        {(() => {
+          const scoredMatches = matches
+            .slice(0, 5)
+            .map((item, idx) => {
+              const job =
+                item.job ||
+                (item.jobId && typeof item.jobId === 'object' ? item.jobId : null) ||
+                item;
+              const rawScore = getApplicationScore(item) ?? item.overallScore ?? null;
+              if (rawScore === null || rawScore === undefined || Number.isNaN(Number(rawScore))) {
+                return null;
+              }
               return {
                 id: job._id || job.id || idx,
-                role: job.title || item.jobTitle || 'Role',
-                score: `${score}%`,
+                role: job.title || getApplicationJobTitle(item),
+                score: Math.round(Number(rawScore)),
               };
-            }),
-          }}
-        >
-          <BarDistributionChart
-            ariaLabel="Top job match score distribution"
-            showPercentage={false}
-            valueFormatter={(val) => `${val}%`}
-            data={matches.slice(0, 5).map((item) => {
-              const job = item.job || item;
-              return {
-                key: job._id || job.id,
-                label: job.title || item.jobTitle || 'Role',
-                value: Math.round(Number(item.ranking?.overallScore ?? item.overallScore ?? 0)),
-                color: '#8275FF',
-              };
-            })}
-            emptyMessage="Run AI matching on open roles to visualize your match score distribution."
-          />
-        </ChartContainer>
+            })
+            .filter(Boolean);
+
+          return (
+            <ChartContainer
+              title="Top Match Scores"
+              subtitle="AI-ranked fit across your top eligible opportunities"
+              empty={scoredMatches.length === 0}
+              emptyMessage="Run AI matching on open roles to visualize your match score distribution."
+              tableData={{
+                columns: [
+                  { key: 'role', label: 'Role' },
+                  { key: 'score', label: 'Match Score', align: 'right' },
+                ],
+                rows: scoredMatches.map((m) => ({
+                  id: m.id,
+                  role: m.role,
+                  score: `${m.score}%`,
+                })),
+              }}
+            >
+              <BarDistributionChart
+                ariaLabel="Top job match score distribution"
+                showPercentage={false}
+                valueFormatter={(val) => `${val}%`}
+                data={scoredMatches.map((m) => ({
+                  key: m.id,
+                  label: m.role,
+                  value: m.score,
+                  color: '#8275FF',
+                }))}
+                emptyMessage="Run AI matching on open roles to visualize your match score distribution."
+              />
+            </ChartContainer>
+          );
+        })()}
 
         {(() => {
           const shortlistedCount = applications.filter((a) =>

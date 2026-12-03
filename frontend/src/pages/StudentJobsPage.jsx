@@ -53,62 +53,24 @@ const WORK_MODE_OPTIONS = [
   { value: 'onsite', label: 'Onsite (Current page)' },
 ];
 
-function buildSkillRadarData(job, studentSkills = [], gapData = null, matchData = null) {
-  const reqSkills = job?.eligibility?.requiredSkills || job?.requiredSkills || [];
-  const prefSkills = job?.preferredSkills || [];
-  const matchedSet = new Set(
-    [
-      ...(gapData?.matchedSkills || []),
-      ...(matchData?.ranking?.matchedSkills || []),
-      ...studentSkills,
-    ].map((s) => String(s).toLowerCase())
-  );
+function buildSkillRadarData(matchData = null) {
+  const breakdown = matchData?.ranking?.breakdown;
+  if (!breakdown) return [];
 
-  const combined = [];
-  const seen = new Set();
+  const dimensions = [
+    { key: 'skillRelevance', label: 'Skills' },
+    { key: 'projectRelevance', label: 'Projects' },
+    { key: 'experienceRelevance', label: 'Experience' },
+    { key: 'educationRelevance', label: 'Education' },
+  ]
+    .filter(({ key }) => typeof breakdown[key] === 'number' && Number.isFinite(breakdown[key]))
+    .map(({ key, label }) => ({
+      skill: label,
+      required: 100,
+      candidate: Math.round(breakdown[key]),
+    }));
 
-  reqSkills.forEach((s) => {
-    const key = String(s).toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      combined.push({
-        skill: s,
-        required: 100,
-        candidate: matchedSet.has(key) ? 90 : 15,
-      });
-    }
-  });
-
-  prefSkills.forEach((s) => {
-    const key = String(s).toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      combined.push({
-        skill: s,
-        required: 70,
-        candidate: matchedSet.has(key) ? 85 : 15,
-      });
-    }
-  });
-
-  if (combined.length < 3 && gapData) {
-    (gapData.missingRequiredSkills || []).forEach((s) => {
-      const key = String(s).toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        combined.push({ skill: s, required: 100, candidate: 10 });
-      }
-    });
-    (gapData.matchedSkills || []).forEach((s) => {
-      const key = String(s).toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        combined.push({ skill: s, required: 90, candidate: 90 });
-      }
-    });
-  }
-
-  return combined.slice(0, 8);
+  return dimensions.length >= 3 ? dimensions : [];
 }
 
 export default function StudentJobsPage() {
@@ -126,7 +88,6 @@ export default function StudentJobsPage() {
 
   const [resumes, setResumes] = useState([]);
   const [resumesTotal, setResumesTotal] = useState(null);
-  const [studentSkills, setStudentSkills] = useState([]);
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -175,23 +136,14 @@ export default function StudentJobsPage() {
   useEffect(() => {
     let active = true;
     async function loadPrerequisites() {
-      const [resList, profRes] = await Promise.allSettled([
-        studentApi.listResumes({ page: 1, limit: 20 }),
-        studentApi.getProfile(),
-      ]);
-
-      if (!active) return;
-
-      if (resList.status === 'fulfilled') {
-        const list = resList.value.data || [];
+      try {
+        const resList = await studentApi.listResumes({ page: 1, limit: 20 });
+        if (!active) return;
+        const list = resList.data || [];
         setResumes(list);
-        setResumesTotal(resList.value.pagination?.total ?? list.length);
-      } else {
-        setResumesTotal(0);
-      }
-
-      if (profRes.status === 'fulfilled' && Array.isArray(profRes.value?.skills)) {
-        setStudentSkills(profRes.value.skills);
+        setResumesTotal(resList.pagination?.total ?? list.length);
+      } catch {
+        if (active) setResumesTotal(0);
       }
     }
     loadPrerequisites();
@@ -402,14 +354,8 @@ export default function StudentJobsPage() {
   );
 
   const radarData = useMemo(
-    () =>
-      buildSkillRadarData(
-        drawer.detailsData || drawer.job,
-        studentSkills,
-        drawer.gapData,
-        drawer.matchData
-      ),
-    [drawer.detailsData, drawer.job, studentSkills, drawer.gapData, drawer.matchData]
+    () => buildSkillRadarData(drawer.matchData),
+    [drawer.matchData]
   );
 
   const gateChecks =
@@ -825,17 +771,36 @@ export default function StudentJobsPage() {
             )}
           </div>
 
-          {/* RadarSkillChart (Student vs Job Required/Preferred Skills) */}
+          {/* RadarSkillChart (AI Match Breakdown Dimensions) */}
           <ChartContainer
             title="Skill Alignment Radar"
-            subtitle="Student verified skills vs. job required & preferred skills"
+            subtitle="AI match breakdown across evaluation dimensions"
             loading={drawer.loadingDetails || drawer.loadingGap}
+            empty={radarData.length === 0}
+            emptyMessage="AI skill/match breakdown scores are unavailable for radar comparison."
+            tableData={
+              radarData.length > 0
+                ? {
+                    columns: [
+                      { key: 'dimension', label: 'Dimension' },
+                      { key: 'candidate', label: 'Candidate Score', align: 'right' },
+                      { key: 'required', label: 'Benchmark', align: 'right' },
+                    ],
+                    rows: radarData.map((d) => ({
+                      id: d.skill,
+                      dimension: d.skill,
+                      candidate: `${d.candidate}%`,
+                      required: `${d.required}%`,
+                    })),
+                  }
+                : null
+            }
           >
             <RadarSkillChart
               data={radarData}
-              candidateLabel="Your Skills"
-              requiredLabel="Job Requirement"
-              emptyMessage="No required or preferred skills specified for radar comparison."
+              candidateLabel="Candidate Score"
+              requiredLabel="Benchmark"
+              emptyMessage="AI skill/match breakdown scores are unavailable for radar comparison."
             />
           </ChartContainer>
 

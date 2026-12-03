@@ -19,6 +19,18 @@ function isValidHttpUrl(value) {
   }
 }
 
+function mergeSkills(existingSkills, raw) {
+  const candidates = String(raw || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (candidates.length === 0) return existingSkills;
+
+  const existingLower = new Set(existingSkills.map((s) => s.toLowerCase()));
+  const additions = candidates.filter((s) => !existingLower.has(s.toLowerCase()));
+  return additions.length > 0 ? [...existingSkills, ...additions] : existingSkills;
+}
+
 export default function StudentProfilePage() {
   const toast = useToast();
   const [loading, setLoading] = useState(true);
@@ -113,10 +125,9 @@ export default function StudentProfilePage() {
     if (candidates.length === 0) return;
 
     setForm((prev) => {
-      const existingLower = new Set(prev.skills.map((s) => s.toLowerCase()));
-      const additions = candidates.filter((s) => !existingLower.has(s.toLowerCase()));
-      if (additions.length === 0) return prev;
-      return { ...prev, skills: [...prev.skills, ...additions] };
+      const nextSkills = mergeSkills(prev.skills, raw);
+      if (nextSkills === prev.skills) return prev;
+      return { ...prev, skills: nextSkills };
     });
     setDirty(true);
     setSavedNotice(null);
@@ -189,8 +200,12 @@ export default function StudentProfilePage() {
     setError(null);
     setSavedNotice(null);
 
+    let nextSkills = form.skills;
     if (skillDraft.trim()) {
-      addSkillsFromText(skillDraft);
+      nextSkills = mergeSkills(form.skills, skillDraft);
+      if (nextSkills !== form.skills) {
+        setForm((prev) => ({ ...prev, skills: nextSkills }));
+      }
       setSkillDraft('');
     }
 
@@ -210,7 +225,7 @@ export default function StudentProfilePage() {
         graduationYear: Number(form.graduationYear),
         cgpa: Number(form.cgpa),
         activeBacklogs: form.activeBacklogs === '' ? 0 : Number(form.activeBacklogs),
-        skills: form.skills,
+        skills: nextSkills,
         workAuthorization: form.workAuthorization.trim() || undefined,
         portfolioUrl: form.portfolioUrl.trim() || undefined,
         linkedinUrl: form.linkedinUrl.trim() || undefined,
@@ -434,29 +449,32 @@ export default function StudentProfilePage() {
               hint="Press Enter or comma to add a skill tag"
               error={fieldErrors.skills}
             >
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={skillDraft}
-                  onChange={(e) => setSkillDraft(e.target.value)}
-                  onKeyDown={handleSkillKeyDown}
-                  className={getFormInputClassName(Boolean(fieldErrors.skills))}
-                  placeholder="React, Node.js, TypeScript..."
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (skillDraft.trim()) {
-                      addSkillsFromText(skillDraft);
-                      setSkillDraft('');
-                    }
-                  }}
-                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-[#292938] bg-[#0B0B10] px-3 text-xs font-medium text-[#C5C7D0] transition-colors hover:border-[#8275FF] hover:text-[#F4F4F8]"
-                >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add
-                </button>
-              </div>
+              {(a11yProps) => (
+                <div className="flex gap-2">
+                  <input
+                    {...a11yProps}
+                    type="text"
+                    value={skillDraft}
+                    onChange={(e) => setSkillDraft(e.target.value)}
+                    onKeyDown={handleSkillKeyDown}
+                    className={getFormInputClassName(Boolean(fieldErrors.skills))}
+                    placeholder="React, Node.js, TypeScript..."
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (skillDraft.trim()) {
+                        addSkillsFromText(skillDraft);
+                        setSkillDraft('');
+                      }
+                    }}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-[#292938] bg-[#0B0B10] px-3 text-xs font-medium text-[#C5C7D0] transition-colors hover:border-[#8275FF] hover:text-[#F4F4F8]"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Add
+                  </button>
+                </div>
+              )}
             </FormField>
 
             <div className="flex flex-wrap gap-2">

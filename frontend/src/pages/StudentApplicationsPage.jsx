@@ -9,7 +9,13 @@ import {
 } from 'lucide-react';
 import { applicationApi } from '../api/application';
 import { APPLICATION_STATUSES, APPLICATION_TRANSITIONS } from '../utils/constants';
-import { formatDate, formatScore, formatValue } from '../utils/formatters';
+import {
+  formatDate,
+  formatScore,
+  getApplicationCompany,
+  getApplicationJobTitle,
+  getApplicationScore,
+} from '../utils/formatters';
 import PageHeader from '../components/PageHeader';
 import FilterToolbar from '../components/FilterToolbar';
 import DataTable from '../components/DataTable';
@@ -96,8 +102,8 @@ export default function StudentApplicationsPage() {
     const q = searchFilter.trim().toLowerCase();
     if (!q) return applications;
     return applications.filter((row) => {
-      const title = String(row.job?.title || row.jobTitle || '').toLowerCase();
-      const company = String(row.job?.companyName || row.companyName || '').toLowerCase();
+      const title = getApplicationJobTitle(row).toLowerCase();
+      const company = getApplicationCompany(row).toLowerCase();
       return title.includes(q) || company.includes(q);
     });
   }, [applications, searchFilter]);
@@ -137,10 +143,7 @@ export default function StudentApplicationsPage() {
     setWithdrawError(null);
     try {
       await applicationApi.withdraw(id, { note: 'Withdrawn by student' });
-      toast.info(
-        'Application withdrawn',
-        withdrawTarget.job?.title || withdrawTarget.jobTitle || 'Application'
-      );
+      toast.info('Application withdrawn', getApplicationJobTitle(withdrawTarget));
       setWithdrawTarget(null);
       setProgressDrawer((prev) => ({ ...prev, open: false }));
       await loadApplications(pagination.page);
@@ -158,10 +161,10 @@ export default function StudentApplicationsPage() {
       render: (row) => (
         <div className="min-w-0">
           <p className="font-medium text-[#F4F4F8]">
-            {row.job?.title || row.jobTitle || 'Role'}
+            {getApplicationJobTitle(row)}
           </p>
           <p className="text-xs text-[#9FA3B8]">
-            {row.job?.companyName || row.companyName || 'Campus Partner'}
+            {getApplicationCompany(row)}
           </p>
         </div>
       ),
@@ -192,7 +195,11 @@ export default function StudentApplicationsPage() {
       header: 'AI Match',
       render: (row) => (
         <span className="font-mono text-xs tabular-nums text-[#C5C7D0]">
-          {formatScore(row.matchScore ?? row.rankingSnapshot?.overallScore)}
+          {formatScore(
+            getApplicationScore(row) ??
+              row.matchScoreSnapshot ??
+              row.rankingSnapshot?.overallScore
+          )}
         </span>
       ),
     },
@@ -354,11 +361,10 @@ export default function StudentApplicationsPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-semibold text-[#F4F4F8]">
-                        {row.job?.title || row.jobTitle || 'Role'}
+                        {getApplicationJobTitle(row)}
                       </h3>
                       <p className="text-xs text-[#9FA3B8]">
-                        {row.job?.companyName || row.companyName || 'Campus Partner'} ·{' '}
-                        {formatDate(row.createdAt)}
+                        {getApplicationCompany(row)} · {formatDate(row.createdAt)}
                       </p>
                     </div>
                     <StatusBadge status={row.status} />
@@ -369,7 +375,12 @@ export default function StudentApplicationsPage() {
                       <StatusBadge status={isEligible ? 'eligible' : 'ineligible'} />
                     )}
                     <span className="rounded border border-[#292938] bg-[#0B0B10] px-2 py-0.5 font-mono text-[#C5C7D0]">
-                      Match: {formatScore(row.matchScore ?? row.rankingSnapshot?.overallScore)}
+                      Match:{' '}
+                      {formatScore(
+                        getApplicationScore(row) ??
+                          row.matchScoreSnapshot ??
+                          row.rankingSnapshot?.overallScore
+                      )}
                     </span>
                   </div>
 
@@ -432,10 +443,10 @@ export default function StudentApplicationsPage() {
       {/* Application Progress SlideOverDrawer */}
       <SlideOverDrawer
         open={progressDrawer.open}
-        title={activeDetails?.job?.title || activeDetails?.jobTitle || 'Application Progress'}
+        title={activeDetails ? getApplicationJobTitle(activeDetails) : 'Application Progress'}
         subtitle={
           activeDetails
-            ? `${activeDetails.job?.companyName || activeDetails.companyName || 'Campus Partner'} · Applied ${formatDate(
+            ? `${getApplicationCompany(activeDetails)} · Applied ${formatDate(
                 activeDetails.createdAt
               )}`
             : undefined
@@ -476,7 +487,11 @@ export default function StudentApplicationsPage() {
                 <p className="text-[#9FA3B8]">AI Match Snapshot</p>
                 <p className="mt-1 font-mono text-sm font-semibold text-[#F4F4F8]">
                   {formatScore(
-                    activeDetails?.matchScore ?? activeDetails?.rankingSnapshot?.overallScore
+                    activeDetails
+                      ? getApplicationScore(activeDetails) ??
+                          activeDetails.matchScoreSnapshot ??
+                          activeDetails.rankingSnapshot?.overallScore
+                      : null
                   )}
                 </p>
               </div>
@@ -514,10 +529,9 @@ export default function StudentApplicationsPage() {
       <ConfirmationDialog
         open={Boolean(withdrawTarget)}
         title="Withdraw Application?"
-        description={`Are you sure you want to withdraw your application for ${formatValue(
-          withdrawTarget?.job?.title || withdrawTarget?.jobTitle,
-          'this role'
-        )}? This action cannot be undone.`}
+        description={`Are you sure you want to withdraw your application for ${
+          withdrawTarget ? getApplicationJobTitle(withdrawTarget) : 'this role'
+        }? This action cannot be undone.`}
         confirmLabel="Withdraw Application"
         cancelLabel="Keep Application"
         variant="danger"
