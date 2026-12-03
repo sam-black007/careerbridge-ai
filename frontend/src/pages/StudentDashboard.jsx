@@ -671,20 +671,20 @@ export default function StudentDashboard() {
               {
                 label: 'Shortlisted',
                 count: applications.filter((a) =>
-                  ['shortlisted', 'interview_scheduled', 'selected'].includes(a.status)
+                  ['shortlisted', 'interview', 'offered'].includes(a.status)
                 ).length,
                 color: '#38BDF8',
               },
               {
                 label: 'Interviewing',
                 count: applications.filter((a) =>
-                  ['interview_scheduled', 'selected'].includes(a.status)
+                  ['interview', 'offered'].includes(a.status)
                 ).length,
                 color: '#FF792F',
               },
               {
-                label: 'Selected',
-                count: applications.filter((a) => a.status === 'selected').length,
+                label: 'Offered',
+                count: applications.filter((a) => a.status === 'offered').length,
                 color: '#34D399',
               },
             ]}
