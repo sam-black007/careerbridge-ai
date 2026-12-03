@@ -26,7 +26,7 @@ export default function ActivityTimeline({
         title: ev?.title || ev?.label || ev?.status || 'Status update',
         description: ev?.description || ev?.note || null,
         actor: ev?.actor || ev?.updatedBy || null,
-        timestamp: ev?.timestamp || ev?.createdAt || ev?.at || null,
+        timestamp: ev?.timestamp || ev?.changedAt || ev?.createdAt || ev?.at || null,
         highlight: Boolean(ev?.highlight || ev?.status === 'offered'),
       }))
     : [];

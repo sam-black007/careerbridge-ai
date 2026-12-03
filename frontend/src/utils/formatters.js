@@ -94,3 +94,38 @@ export function parseCommaList(text) {
     .map((item) => item.trim())
     .filter(Boolean);
 }
+
+export function extractEntityId(val) {
+  return val?._id || val?.id || (typeof val === 'string' ? val : null);
+}
+
+export function getApplicationJobTitle(app) {
+  return app?.job?.title || app?.jobId?.title || app?.jobTitle || 'Untitled Role';
+}
+
+export function getApplicationCompany(app) {
+  return app?.job?.companyName || app?.jobId?.companyName || app?.companyName || 'Campus Partner';
+}
+
+export function getApplicationScore(app) {
+  return app?.matchScore ?? app?.match?.overallScore ?? app?.ranking?.overallScore ?? null;
+}
+
+export function buildCumulativeFunnelStages(statusCounts = {}) {
+  const toCount = (n) => Math.max(0, Number(n) || 0);
+  const offered = toCount(statusCounts?.offered);
+  const interview = toCount(statusCounts?.interview) + offered;
+  const shortlisted = toCount(statusCounts?.shortlisted) + interview;
+  const applied =
+    toCount(statusCounts?.applied) +
+    shortlisted +
+    toCount(statusCounts?.rejected) +
+    toCount(statusCounts?.withdrawn);
+
+  return [
+    { key: 'applied', label: 'Applied', count: applied },
+    { key: 'shortlisted', label: 'Shortlisted', count: shortlisted },
+    { key: 'interview', label: 'Interview', count: interview },
+    { key: 'offered', label: 'Offered', count: offered },
+  ];
+}
