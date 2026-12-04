@@ -48,6 +48,10 @@ const PROTECTED_ATTRIBUTE_KEYS = new Set([
 export function stripProtectedAttributes(input) {
   if (!input || typeof input !== 'object') return input;
   if (Array.isArray(input)) return input.map(stripProtectedAttributes);
+  // Keep non-plain values (ObjectId, Date, Buffer) intact — recursing into them
+  // corrupts ids into "[object Object]" and dates into "{}".
+  const proto = Object.getPrototypeOf(input);
+  if (proto !== Object.prototype && proto !== null) return input;
 
   const clean = {};
   for (const [key, value] of Object.entries(input)) {
@@ -173,6 +177,39 @@ export async function getResumeAnalysisById(requester, analysisId) {
   return analysis;
 }
 
+/**
+ * The Job model stores hard gates under `eligibility`, but the AI layer reads them
+ * top-level (requiredSkills, minCgpa, ...). Flatten them so prompts and deterministic
+ * skill diffing see the real job requirements.
+ */
+function prepareJobForAi(job) {
+  const sanitized = stripProtectedAttributes(job.toObject());
+  const eligibility = job.eligibility ?? {};
+
+  return {
+    ...sanitized,
+    minCgpa: eligibility.minCgpa ?? 0,
+    maxBacklogs: eligibility.maxBacklogs ?? null,
+    allowedBranches: eligibility.allowedBranches ?? [],
+    allowedDegrees: eligibility.allowedDegrees ?? [],
+    graduationYears: eligibility.graduationYears ?? [],
+    requiredSkills: eligibility.requiredSkills ?? [],
+  };
+}
+
+async function persistMatchSnapshot(jobId, studentId, eligibility, ranking) {
+  await Application.updateOne(
+    { jobId, studentId, isDeleted: false },
+    {
+      $set: {
+        matchScoreSnapshot: ranking.overallScore ?? null,
+        'eligibilitySnapshot.isEligible': eligibility.isEligible,
+        'eligibilitySnapshot.checkedAt': eligibility.checkedAt,
+      },
+    }
+  );
+}
+
 export async function matchJob(requester, jobId, { studentId: targetStudentId, resumeId } = {}) {
   const job = await Job.findOne({ _id: jobId, isDeleted: false });
   if (!job) {
@@ -252,6 +289,7 @@ export async function matchJob(requester, jobId, { studentId: targetStudentId, r
       },
       { upsert: true, new: true }
     );
+    await persistMatchSnapshot(job._id, studentId, eligibility, ranking);
 
     return { eligibility, ranking };
   }
@@ -285,6 +323,7 @@ export async function matchJob(requester, jobId, { studentId: targetStudentId, r
       },
       { upsert: true, new: true }
     );
+    await persistMatchSnapshot(job._id, studentId, eligibility, ranking);
 
     return { eligibility, ranking };
   }
@@ -331,6 +370,7 @@ export async function matchJob(requester, jobId, { studentId: targetStudentId, r
     },
     { upsert: true, new: true }
   );
+  await persistMatchSnapshot(job._id, studentId, eligibility, ranking);
 
   return {
     eligibility,
@@ -394,6 +434,7 @@ export async function analyzeSkillGap(studentId, { jobId, resumeId }) {
       studentProfile: sanitizedStudent,
       resumeText: resume?.extractedText || '',
       job: sanitizedJob,
+      resumeId: resume?._id?.toString() ?? null,
     });
   } catch (err) {
     throw mapAiServiceError(err);

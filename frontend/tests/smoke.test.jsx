@@ -11,6 +11,7 @@ import {
 import {
   formatScore,
   formatValue,
+  getAnalysisPayload,
   getStatusMeta,
   parseCommaList,
   validatePdfFile,
@@ -71,6 +72,27 @@ describe('CareerBridge AI Frontend Constants & Helpers', () => {
         size: MAX_RESUME_SIZE_BYTES + 1,
       }).valid
     ).toBe(false);
+  });
+
+  it('normalizes flat and persisted resume analysis payloads', () => {
+    const flat = { summary: 'S', skills: { technical: ['React'], tools: [], soft: [] } };
+    expect(getAnalysisPayload(flat).skills.technical).toEqual(['React']);
+
+    const persisted = {
+      _id: 'analysis-1',
+      status: 'completed',
+      extractedData: {
+        skills: { technical: ['Node.js'], tools: ['Git'], soft: [] },
+        education: [{ degree: 'B.Tech' }],
+      },
+    };
+    const payload = getAnalysisPayload(persisted);
+    expect(payload.skills.technical).toEqual(['Node.js']);
+    expect(payload.education).toHaveLength(1);
+
+    const arraySkills = { extractedData: { skills: ['React', 'SQL'] } };
+    expect(getAnalysisPayload(arraySkills).skills.technical).toEqual(['React', 'SQL']);
+    expect(getAnalysisPayload(null)).toBeNull();
   });
 
   it('normalizes backend error envelopes and network errors into ApiError', () => {

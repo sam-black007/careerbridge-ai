@@ -61,6 +61,7 @@ vi.mock('../../src/models/Application.model.js', () => ({
   Application: {
     findOne: vi.fn(),
     exists: vi.fn(),
+    updateOne: vi.fn().mockResolvedValue({ acknowledged: true }),
   },
 }));
 

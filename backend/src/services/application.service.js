@@ -29,6 +29,40 @@ function sanitizeApplicationForRole(appDoc, role) {
   return obj;
 }
 
+/**
+ * Recruiters/admins need candidate identity (name, degree, branch) in the applicant
+ * list; the Application only stores studentId, so resolve it from User + StudentProfile.
+ */
+async function attachStudentDetails(items) {
+  const userIds = items
+    .map((item) => (item.studentId && typeof item.studentId === 'object' ? item.studentId._id : item.studentId))
+    .filter(Boolean)
+    .map((id) => String(id));
+
+  const profiles = userIds.length
+    ? await StudentProfile.find({ userId: { $in: userIds }, isDeleted: false }).lean()
+    : [];
+  const profileByUser = new Map(profiles.map((profile) => [String(profile.userId), profile]));
+
+  return items.map((item) => {
+    const user = item.studentId && typeof item.studentId === 'object' ? item.studentId : null;
+    const userId = String(user?._id ?? item.studentId);
+    const profile = profileByUser.get(userId);
+
+    return {
+      ...item,
+      student: {
+        id: userId,
+        fullName: user?.fullName ?? null,
+        degree: profile?.degree ?? null,
+        branch: profile?.branch ?? null,
+        graduationYear: profile?.graduationYear ?? null,
+        cgpa: profile?.cgpa ?? null,
+      },
+    };
+  });
+}
+
 export async function applyToJob(studentId, { jobId, resumeId, coverNote = null }) {
   const job = await Job.findOne({ _id: jobId, isDeleted: false });
   if (!job) {

@@ -11,7 +11,7 @@ import {
 import { studentApi } from '../api/student';
 import { aiApi } from '../api/ai';
 import { AI_DEGRADED_CODES } from '../utils/constants';
-import { formatDate, formatValue, validatePdfFile } from '../utils/formatters';
+import { formatDate, formatValue, getAnalysisPayload, validatePdfFile } from '../utils/formatters';
 import PageHeader from '../components/PageHeader';
 import ErrorBanner from '../components/ErrorBanner';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -201,7 +201,7 @@ export default function StudentResumePage() {
 
   if (loading) return <LoadingSkeleton variant="page" />;
 
-  const extracted = selectedAnalysis?.extracted || selectedAnalysis;
+  const extracted = getAnalysisPayload(selectedAnalysis);
   const technicalSkills = extracted?.skills?.technical || [];
   const toolSkills = extracted?.skills?.tools || [];
   const softSkills = extracted?.skills?.soft || [];
@@ -366,7 +366,7 @@ export default function StudentResumePage() {
               </p>
             </div>
             {extracted && (
-              <StatusBadge status={selectedAnalysis?.analysisStatus || 'completed'} />
+              <StatusBadge status={extracted?.analysisStatus || selectedAnalysis?.status || 'completed'} />
             )}
           </div>
 
@@ -622,7 +622,10 @@ export default function StudentResumePage() {
                   {analyses.map((a) => {
                     const aid = a._id || a.id;
                     const active = (selectedAnalysis?._id || selectedAnalysis?.id) === aid;
-                    const techCount = a.extracted?.skills?.technical?.length ?? a.skills?.technical?.length ?? 0;
+                    const techCount =
+                      getAnalysisPayload(a)?.skills?.technical?.length ??
+                      getAnalysisPayload(a)?.skills?.length ??
+                      0;
 
                     return (
                       <tr
@@ -633,7 +636,7 @@ export default function StudentResumePage() {
                           {formatDate(a.createdAt)}
                         </td>
                         <td className="py-3 pr-4">
-                          <StatusBadge status={a.analysisStatus || 'completed'} />
+                          <StatusBadge status={getAnalysisPayload(a)?.analysisStatus || a.status || 'completed'} />
                         </td>
                         <td className="py-3 pr-4 font-mono text-[#C5C7D0]">
                           {techCount} extracted

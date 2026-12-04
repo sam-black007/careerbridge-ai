@@ -111,6 +111,22 @@ export function getApplicationScore(app) {
   return app?.matchScore ?? app?.match?.overallScore ?? app?.ranking?.overallScore ?? null;
 }
 
+/**
+ * Resume analysis payloads arrive in two shapes:
+ * - analyze response: flat { summary, skills, education, ... }
+ * - persisted analysis document: { extractedData: { summary, skills, ... } }
+ * Normalize to the flat AI_OUTPUT_CONTRACT shape and accept array-shaped skills.
+ */
+export function getAnalysisPayload(analysis) {
+  const payload = analysis?.extractedData || analysis?.extracted || analysis;
+  if (!payload) return null;
+  const skills = payload.skills;
+  return {
+    ...payload,
+    skills: Array.isArray(skills) ? { technical: skills, tools: [], soft: [] } : skills,
+  };
+}
+
 export function buildCumulativeFunnelStages(statusCounts = {}) {
   const toCount = (n) => Math.max(0, Number(n) || 0);
   const offered = toCount(statusCounts?.offered);
